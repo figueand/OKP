@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/figueand/okp/spec/seguridad.schema.json",
+  "title": "Reglas de seguridad de un paquete OKP sensible",
+  "type": "object",
+  "required": ["aviso", "reglas"],
+  "properties": {
+    "aviso": {"type": "string", "minLength": 10, "description": "Texto que la app muestra en cada respuesta"},
+    "reglas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nombre", "palabras", "mensaje", "accion"],
+        "properties": {
+          "nombre": {"type": "string"},
+          "palabras": {"type": "array", "items": {"type": "string", "minLength": 2}, "minItems": 1},
+          "mensaje": {"type": "string", "minLength": 10, "description": "Lo antepone la app, sin depender del modelo"},
+          "accion": {"enum": ["anteponer", "no_responder"], "description": "anteponer: muestra el mensaje y responde; no_responder: solo muestra el mensaje"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

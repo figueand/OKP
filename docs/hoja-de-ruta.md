@@ -1,0 +1,17 @@
+# Hoja de ruta
+
+| Etapa | Entregables | Estado |
+| --- | --- | --- |
+| 0.1 — Norma y herramientas | Norma ES/EN, esquemas JSON, validador, constructor, verificador, búsqueda de referencia, skill de Claude Code, paquete de ejemplo | Hecho (borrador) |
+| 0.2 — Primeros paquetes | Entrenamiento general (ES), Primeros auxilios básicos (ES/EN, desde guías públicas), Huerta urbana (ES) | Pendiente |
+| 0.3 — App lectora | App Android de referencia (fork de PocketPal u OfflineOS, ambas MIT) con selector de paquetes y reglas de seguridad | Pendiente |
+| 0.4 — Repositorio comunitario | Catálogo de paquetes, valoraciones positivas, firmas de revisores | Pendiente |
+| 1.0 — Norma estable | Pruebas de conformidad completas y al menos dos apps compatibles | Pendiente |
+
+## Mediciones pendientes
+
+- Tiempo hasta la primera palabra con 2 y 3 fichas en celulares de 4, 6 y 8 GB de RAM.
+- Calidad de `multilingual-e5-small` en español frente a otras opciones (por ejemplo, EmbeddingGemma).
+- Disponibilidad de FTS5 en el SQLite que trae Android.
+
+Dato medido hasta ahora: Gemma 3 1B (4 bits) genera 9,88 tokens/s en un Moto G77 (8 GB de RAM), con PocketPal.

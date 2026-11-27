@@ -1,0 +1,11 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.guia
+nombre: Guía de OKP
+descripcion: Paquete de ejemplo que explica la norma OKP; sirve para probar apps y herramientas.
+version: 0.1.0
+idioma: es
+temas: [okp, documentacion]
+sensible: false
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0

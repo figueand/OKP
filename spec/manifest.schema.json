@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/figueand/okp/spec/manifest.schema.json",
+  "title": "Manifiesto de un paquete OKP 0.1",
+  "type": "object",
+  "required": ["okp", "esquema", "id", "nombre", "version", "fecha", "idioma", "temas", "sensible", "autores", "licencia_contenido", "embeddings", "fichas", "sha256"],
+  "properties": {
+    "okp": {"const": "0.1", "description": "Versión de la norma"},
+    "esquema": {"const": 1, "description": "Versión del esquema SQLite"},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$", "description": "Identificador único en notación de dominio invertido, ej. org.okp.huerta-urbana"},
+    "nombre": {"type": "string", "minLength": 3, "maxLength": 80},
+    "descripcion": {"type": "string", "maxLength": 500},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Versión semántica del paquete"},
+    "fecha": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "idioma": {"enum": ["es", "en"]},
+    "bilingue": {"type": "boolean"},
+    "temas": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "minItems": 1},
+    "sensible": {"type": "boolean", "description": "true para salud, deporte, nutrición, primeros auxilios, electricidad, química y temas similares"},
+    "autores": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "revisores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nombre"],
+        "properties": {
+          "nombre": {"type": "string"},
+          "credencial": {"type": "string", "description": "Profesión o matrícula declarada"},
+          "firma": {"type": "string", "description": "Ruta dentro del zip, ej. firmas/rev1.sig"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "licencia_contenido": {"type": "string", "description": "Identificador SPDX, se recomienda CC-BY-SA-4.0"},
+    "embeddings": {
+      "type": "object",
+      "required": ["modelo", "dimension", "normalizado"],
+      "properties": {
+        "modelo": {"type": "string"},
+        "dimension": {"type": "integer", "minimum": 1},
+        "normalizado": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "fichas": {"type": "integer", "minimum": 1},
+    "fichas_revisadas": {"type": "integer", "minimum": 0},
+    "subtemas": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+    "prueba": {"type": "boolean", "description": "true si se construyó con embeddings de prueba; no se publica"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}
