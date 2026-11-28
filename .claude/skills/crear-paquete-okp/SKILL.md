@@ -43,6 +43,7 @@ Usá `paquetes/okp-guia/` como modelo. El `id` del paquete va en notación de do
 
 - Empezá con un piloto de 10 a 30 fichas repartidas en 3 a 6 subtemas.
 - Una sola idea por ficha, entre 120 y 180 palabras (máximo 200).
+- En el `titulo` no uses dos puntos seguidos de espacio (rompe el encabezado); usá paréntesis o "con".
 - Estructura: **Idea clave**, **Cómo aplicarlo**, **Cifras** (solo si constan en la fuente; si no,
   "no consta en las fuentes"), **Errores y señales de alerta**, **Fuente** con página o URL.
 - Escribí con tus palabras: nunca copies frases de la fuente.

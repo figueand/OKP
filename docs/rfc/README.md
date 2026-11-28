@@ -9,7 +9,7 @@ Los cambios a la norma se proponen como RFC:
 
 ## Propuestas abiertas
 
-- [RFC 0001: red de teléfonos cercanos](0001-red-de-telefonos.md) (borrador)
+- [RFC 0001: red de teléfonos cercanos](0001-red-de-telefonos.md) (en discusión)
 
 ## Propuestas pendientes
 

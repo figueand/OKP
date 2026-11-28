@@ -123,6 +123,8 @@ revisada: no
 **Fuente:** Autor, Título, año, p. 123
 ```
 
+Los títulos NO DEBEN contener dos puntos seguidos de un espacio (rompe el encabezado YAML).
+
 ### 5.2 Licencia del contenido
 
 - Los paquetes publicados en el repositorio comunitario DEBEN tener una licencia libre; se recomienda **CC BY-SA 4.0**.
@@ -178,6 +180,8 @@ La búsqueda de referencia está en [`herramientas/okp/busqueda.py`](../herramie
 2. Búsqueda por similitud (producto punto) entre el vector de la pregunta y los de las fichas: 20 candidatos.
 3. Fusión por rango recíproco (RRF) con k = 60.
 4. Si la mejor similitud no supera el umbral, la app DEBE responder que no tiene información, sin llamar al modelo.
+   Con `multilingual-e5-small` el umbral DEBERÍA ser **0,82** (calibrado con preguntas dentro y fuera del tema:
+   las del tema dan 0,82 a 0,90 y las ajenas 0,74 a 0,82). Una app PUEDE ajustarlo si documenta el valor.
 5. La app DEBERÍA pasar al modelo 2 o 3 fichas.
 
 Plantilla del pedido al modelo:

@@ -18,6 +18,13 @@ community creates, reviews and shares packs. Everything is open source and non-p
 3. A compatible app picks the pack, retrieves the relevant cards and passes them to the model with the question.
 4. Every answer shows **which card and source it came from**. Packs on sensitive topics add safety notices that do not depend on the model.
 
+## Available packs
+
+| Pack | Cards | Sources | Level |
+| --- | --- | --- | --- |
+| [OKP guide](paquetes/okp-guia/) | 6 | This spec | Draft |
+| [General training](paquetes/entrenamiento-general/) (sensitive, Spanish) | 22 | WHO 2020 guidelines and US Physical Activity Guidelines 2018 | Draft |
+
 ## Try it in 2 minutes
 
 ```bash
@@ -39,7 +46,7 @@ For a real pack with the spec's embedding model (`intfloat/multilingual-e5-small
 - [`herramientas/okp/`](herramientas/okp/) — reference Python tools: validate, build, verify, search
 - [`paquetes/`](paquetes/) — example source packs
 - [`.claude/skills/crear-paquete-okp/`](.claude/skills/crear-paquete-okp/) — Claude Code skill to create packs
-- [`docs/`](docs/) — roadmap and RFC process
+- [`docs/`](docs/) — [roadmap](docs/hoja-de-ruta.md) and [proposals (RFCs)](docs/rfc/), e.g. [nearby phone network](docs/rfc/0001-red-de-telefonos.md): phones sharing packs and compute offline
 
 ## Get involved
 

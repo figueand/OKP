@@ -32,8 +32,15 @@ fichas.md ──► okp construir ──► paquete.okp ──► app en el celu
 | [`herramientas/okp/`](herramientas/okp/) | Herramientas de referencia en Python: validar, construir, verificar, buscar |
 | [`paquetes/`](paquetes/) | Paquetes fuente de ejemplo |
 | [`.claude/skills/crear-paquete-okp/`](.claude/skills/crear-paquete-okp/) | Skill para crear paquetes con Claude Code |
-| [`docs/`](docs/) | Hoja de ruta, proceso de RFC y guías |
+| [`docs/`](docs/) | [Hoja de ruta](docs/hoja-de-ruta.md) y [propuestas (RFC)](docs/rfc/), por ejemplo la [red de teléfonos cercanos](docs/rfc/0001-red-de-telefonos.md) |
 | [`tests/`](tests/) | Pruebas de conformidad |
+
+## Paquetes disponibles
+
+| Paquete | Fichas | Fuentes | Nivel |
+| --- | --- | --- | --- |
+| [Guía de OKP](paquetes/okp-guia/) | 6 | Esta norma | Borrador |
+| [Entrenamiento general](paquetes/entrenamiento-general/) (sensible) | 22 | Directrices de la OMS 2020 y guías de actividad física de EE. UU. 2018 | Borrador |
 
 ## Probarlo en 2 minutos
 

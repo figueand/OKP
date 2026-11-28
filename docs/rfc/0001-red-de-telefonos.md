@@ -1,7 +1,7 @@
 # RFC 0001: red de teléfonos cercanos (módulos de conocimiento y de cálculo)
 
 - **Autor/a:** @figueand
-- **Estado:** borrador
+- **Estado:** en discusión
 - **Fecha:** 2026-11-28
 - **Afecta a:** norma | apps
 

@@ -186,3 +186,21 @@ def test_reglas_de_seguridad():
     d = evaluar("¿Cómo entreno con una lesion de rodilla?", seg)  # sin tilde también coincide
     assert d.mensajes == ["Consultá a un profesional."] and d.llamar_al_modelo is True
     assert evaluar("¿Cuántas series hago?", seg).mensajes == []
+
+
+def test_umbral_por_defecto_segun_modelo():
+    from okp.busqueda import umbral_por_defecto
+    assert umbral_por_defecto("intfloat/multilingual-e5-small") == 0.82
+    assert umbral_por_defecto("okp-prueba-hash") == 0.0
+    assert umbral_por_defecto("otro") == 0.0
+
+
+@pytest.mark.parametrize("carpeta", sorted(p for p in (RAIZ / "paquetes").iterdir() if p.is_dir()))
+def test_todos_los_paquetes_se_construyen(carpeta, tmp_path):
+    """Cada paquete del repositorio valida, se construye y se verifica (con el modelo de prueba)."""
+    from okp.cli import main
+    assert main(["validar", str(carpeta)]) == 0
+    assert main(["construir", str(carpeta), "--salida", str(tmp_path), "--modelo", "okp-prueba-hash"]) == 0
+    okps = list(tmp_path.glob("*.okp"))
+    assert len(okps) == 1
+    assert main(["verificar", str(okps[0])]) == 0

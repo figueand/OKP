@@ -18,6 +18,13 @@ from . import embeddings as emb
 
 RRF_K = 60
 CANDIDATOS = 20
+# Similitud mínima para considerar que el paquete tiene información (norma, sección 8).
+# Calibrado con multilingual-e5-small: preguntas del tema 0,82-0,90; fuera del tema 0,74-0,82.
+UMBRALES = {"intfloat/multilingual-e5-small": 0.82, "okp-prueba-hash": 0.0}
+
+
+def umbral_por_defecto(modelo: str) -> float:
+    return UMBRALES.get(modelo, 0.0)
 
 
 @dataclass
@@ -52,8 +59,13 @@ class Paquete:
         self._ids = [i for i, _ in filas]
         self._mat = np.stack([np.frombuffer(v, dtype="<f2").astype(np.float32) for _, v in filas])
 
-    def buscar(self, pregunta: str, k: int = 3, subtema: str | None = None, umbral: float = 0.0) -> list[Hallazgo]:
-        """Devuelve hasta k fichas. Si la mejor similitud no supera el umbral, devuelve [] (no hay información)."""
+    def buscar(self, pregunta: str, k: int = 3, subtema: str | None = None, umbral: float | None = None) -> list[Hallazgo]:
+        """Devuelve hasta k fichas. Si la mejor similitud no supera el umbral, devuelve [] (no hay información).
+
+        Sin umbral explícito se usa el de la norma para el modelo del paquete.
+        """
+        if umbral is None:
+            umbral = umbral_por_defecto(self.embedder.nombre)
         filtro = ""
         params: list = []
         if subtema:
