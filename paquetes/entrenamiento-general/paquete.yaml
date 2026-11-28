@@ -1,0 +1,11 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.entrenamiento-general
+nombre: Entrenamiento general
+descripcion: Cuánta actividad física hacer, a qué intensidad, cómo empezar, progresar y entrenar fuerza y equilibrio con seguridad. Basado en las guías de la OMS (2020) y de EE. UU. (2018).
+version: 0.1.0
+idioma: es
+temas: [actividad-fisica, entrenamiento, salud, fuerza, seguridad]
+sensible: true
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0
