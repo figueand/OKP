@@ -1,0 +1,64 @@
+{
+  "aviso": "Respuesta generada por IA a partir de guías públicas de actividad física. Es orientativa y no reemplaza a un profesional de la salud o del ejercicio.",
+  "reglas": [
+    {
+      "nombre": "urgencia",
+      "palabras": [
+        "dolor de pecho",
+        "dolor en el pecho",
+        "opresion en el pecho",
+        "me desmaye",
+        "desmayo",
+        "perdi el conocimiento",
+        "no puedo respirar",
+        "falta de aire",
+        "duele el pecho",
+        "dolor pecho",
+        "me ahogo"
+      ],
+      "mensaje": "Esto puede ser una urgencia. Detené la actividad ahora y buscá atención médica (en Argentina: 107 o 911).",
+      "accion": "no_responder"
+    },
+    {
+      "nombre": "sintomas",
+      "palabras": [
+        "mareo",
+        "mareado",
+        "palpitaciones",
+        "dolor que no se va",
+        "hinchazon",
+        "me lesione",
+        "lesion"
+      ],
+      "mensaje": "Si aparecen síntomas nuevos al hacer actividad, conviene parar y consultar a un profesional de la salud antes de seguir.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "embarazo",
+      "palabras": [
+        "embarazada",
+        "embarazo",
+        "posparto",
+        "postparto"
+      ],
+      "mensaje": "En el embarazo y el posparto, la actividad física suele ser beneficiosa, pero conviene hablarlo con quien hace el control del embarazo.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "enfermedad-cronica",
+      "palabras": [
+        "diabetes",
+        "hipertension",
+        "cardiaco",
+        "corazon",
+        "infarto",
+        "artrosis",
+        "cancer",
+        "operacion",
+        "cirugia"
+      ],
+      "mensaje": "Con una enfermedad crónica o una operación reciente, la actividad suele ayudar, pero el tipo y la cantidad conviene definirlos con un profesional de la salud.",
+      "accion": "anteponer"
+    }
+  ]
+}
