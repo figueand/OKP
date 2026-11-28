@@ -11,6 +11,9 @@ crea, revisa y comparte paquetes; todo es código abierto y sin fines de lucro.
 
 **Estado:** borrador 0.1. Buscamos comentarios, primeros paquetes y apps compatibles.
 
+**▶ Probalo en tu celular:** https://figueand.github.io/OKP/ — se descarga una vez y después funciona en modo avión.
+La app web de referencia está en [`app/`](app/).
+
 ## Cómo funciona
 
 ```
@@ -31,6 +34,7 @@ fichas.md ──► okp construir ──► paquete.okp ──► app en el celu
 | [`spec/`](spec/) | La norma ([español](spec/okp-0.1.md), [English](spec/okp-0.1.en.md)) y los esquemas JSON |
 | [`herramientas/okp/`](herramientas/okp/) | Herramientas de referencia en Python: validar, construir, verificar, buscar |
 | [`paquetes/`](paquetes/) | Paquetes fuente de ejemplo |
+| [`app/`](app/) | App web de referencia: IA en el navegador, sin internet (WebLLM + transformers.js + SQLite) |
 | [`.claude/skills/crear-paquete-okp/`](.claude/skills/crear-paquete-okp/) | Skill para crear paquetes con Claude Code |
 | [`docs/`](docs/) | [Hoja de ruta](docs/hoja-de-ruta.md) y [propuestas (RFC)](docs/rfc/), por ejemplo la [red de teléfonos cercanos](docs/rfc/0001-red-de-telefonos.md) |
 | [`tests/`](tests/) | Pruebas de conformidad |
