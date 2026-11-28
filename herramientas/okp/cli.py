@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("pregunta")
     b.add_argument("-k", type=int, default=3)
     b.add_argument("--subtema")
-    b.add_argument("--umbral", type=float, default=0.0)
+    b.add_argument("--umbral", type=float, default=None, help="similitud mínima (por defecto, la de la norma para el modelo)")
     b.add_argument("--prompt", action="store_true", help="muestra el prompt que recibiría el modelo")
 
     a = p.parse_args(argv)
