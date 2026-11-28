@@ -86,7 +86,10 @@ async function armarPreparar() {
     $('aviso-webgpu').hidden = false;
     $('aviso-webgpu').textContent = 'Este navegador no tiene WebGPU, que hace falta para la IA que redacta. Podés usar el modo búsqueda, o probar con Chrome actualizado en Android o en la computadora.';
   }
-  const elegido = config?.modelo ?? (gpu ? llm.MODELOS[0].id : 'ninguno');
+  const guardado = config?.modelo;
+  const elegido = guardado && guardado !== 'ninguno' && !llm.MODELOS.some((m) => m.id === guardado)
+    ? llm.MODELOS.find((m) => m.nombre === llm.nombreDe(guardado))?.id
+    : guardado ?? (gpu ? llm.MODELOS[0].id : 'ninguno');
   for (const m of llm.MODELOS) {
     const listo = gpu && (await llm.enCache(m.id));
     modelos.append(opcion('modelo', m.id, m.nombre, m.detalle, {
@@ -133,7 +136,12 @@ async function bytesDelPaquete(archivo) {
 
 async function preparar({ automatico = false } = {}) {
   const archivo = automatico ? leerConfig().paquete : document.querySelector('input[name=paquete]:checked')?.value;
-  const modelo = automatico ? leerConfig().modelo : document.querySelector('input[name=modelo]:checked')?.value;
+  let modelo = automatico ? leerConfig().modelo : document.querySelector('input[name=modelo]:checked')?.value;
+  if (modelo && modelo !== 'ninguno') {
+    // Ajusta un modelo guardado a la versión que soporta esta placa de video (16 o 32 bits).
+    if (!(await llm.capacidadGPU())) modelo = 'ninguno';
+    else modelo = llm.MODELOS.find((m) => m.id === modelo || m.nombre === llm.nombreDe(modelo))?.id ?? 'ninguno';
+  }
   if (!archivo) return mostrarError('Elegí un tema.');
   mostrarError('');
   $('preparar').disabled = true;
@@ -147,10 +155,18 @@ async function preparar({ automatico = false } = {}) {
       progreso(0.05 + 0.25 * (c / t), `Paso 2 de 3 · Descargando el buscador (${mb(c)} de ${mb(t)})…`));
 
     estado.modelo = modelo === 'ninguno' ? null : modelo;
+    estado.avisoModelo = '';
     if (estado.modelo) {
       progreso(0.3, 'Paso 3 de 3 · Preparando la IA…');
-      await llm.cargar(estado.modelo, (f, texto) =>
-        progreso(0.3 + 0.7 * f, `Paso 3 de 3 · ${texto.replace(/Fetching param cache\[(\d+)\/(\d+)\]/, 'Descargando la IA, parte $1 de $2').slice(0, 120)}`));
+      try {
+        await llm.cargar(estado.modelo, (f, texto) =>
+          progreso(0.3 + 0.7 * f, `Paso 3 de 3 · ${texto.replace(/Fetching param cache\[(\d+)\/(\d+)\]/, 'Descargando la IA, parte $1 de $2').slice(0, 120)}`));
+      } catch (err) {
+        // Si la IA no arranca en este teléfono, la app sigue en modo búsqueda en vez de quedar trabada.
+        console.error(err);
+        estado.modelo = null;
+        estado.avisoModelo = `La IA no pudo arrancar en este teléfono (${err.message}). Seguís en modo búsqueda.`;
+      }
     }
     progreso(1, 'Listo. Ya podés usarlo sin internet.');
     guardarConfig({ paquete: archivo, modelo });
@@ -170,8 +186,8 @@ function abrirChat() {
   const m = estado.paquete.manifiesto;
   $('tema-actual').textContent = `${m.nombre} · ${m.fichas} fichas`;
   $('modelo-actual').textContent = estado.modelo
-    ? `IA: ${llm.MODELOS.find((x) => x.id === estado.modelo)?.nombre ?? estado.modelo} · en tu teléfono`
-    : 'Modo búsqueda (sin IA que redacte)';
+    ? `IA: ${llm.nombreDe(estado.modelo)} · en tu teléfono`
+    : estado.avisoModelo || 'Modo búsqueda (sin IA que redacte)';
   $('aviso-borrador').hidden = !(m.sensible && m.fichas_revisadas < m.fichas);
   const sug = SUGERENCIAS[m.id] || [];
   $('sugerencias').replaceChildren(...sug.map((s) => {

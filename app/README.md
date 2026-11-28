@@ -8,8 +8,10 @@ App de referencia que usa los paquetes OKP en el navegador del celular, **sin in
 
 1. Descarga el paquete `.okp`, verifica su `sha256` y lo abre con SQLite (wasm, con FTS5).
 2. Descarga el buscador de la norma (`multilingual-e5-small`, versión q8, unos 120 MB) con transformers.js.
-3. Si el navegador tiene WebGPU, descarga una IA local con WebLLM: Gemma 3 1B (unos 700 MB) o Qwen 2.5 1.5B (unos 1,6 GB).
-   Sin WebGPU, funciona en **modo búsqueda**: muestra las fichas que responden.
+3. Si el navegador tiene WebGPU, descarga una IA local con WebLLM: **Liviano** (Gemma 3 1B, unos 700 MB) o
+   **Mejor** (Qwen 2.5 1.5B, unos 1,6 GB). Si la placa de video no soporta números de 16 bits, usa versiones de
+   32 bits (Llama 3.2 1B o Qwen 2.5 1.5B). Sin WebGPU, o si la IA no arranca, funciona en **modo búsqueda**:
+   muestra las fichas que responden.
 4. Cada pregunta pasa primero por `seguridad.json` (sin depender de la IA), después por la búsqueda híbrida
    (BM25 + vectores + RRF, umbral 0,82) y recién entonces va a la IA con 3 fichas. La respuesta cita las fichas.
 
@@ -39,4 +41,4 @@ npm run build && npx vite preview
 ## Licencias de terceros
 
 WebLLM (Apache 2.0), transformers.js (Apache 2.0), ONNX Runtime Web (MIT), SQLite (dominio público),
-fflate (MIT). Modelos: multilingual-e5-small (MIT), Gemma 3 (términos de uso de Gemma), Qwen 2.5 1.5B (Apache 2.0).
+fflate (MIT). Modelos: multilingual-e5-small (MIT), Gemma 3 (términos de uso de Gemma), Llama 3.2 1B (licencia comunitaria de Llama 3.2), Qwen 2.5 1.5B (Apache 2.0).
