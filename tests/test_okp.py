@@ -204,3 +204,29 @@ def test_todos_los_paquetes_se_construyen(carpeta, tmp_path):
     okps = list(tmp_path.glob("*.okp"))
     assert len(okps) == 1
     assert main(["verificar", str(okps[0])]) == 0
+
+
+def test_evaluar_cuenta_aciertos_y_silencios(tmp_path, capsys):
+    from okp.evaluacion import evaluar, leer_preguntas
+    okp = construir(GUIA, tmp_path, PRUEBA, "2026-01-01")
+    paq = Paquete(okp)
+    un_id = paq._ids[0]
+    titulo = paq.con.execute("SELECT titulo FROM fichas WHERE id = ?", [un_id]).fetchone()[0]
+    ruta = tmp_path / "preguntas.jsonl"
+    ruta.write_text(json.dumps({"pregunta": titulo, "esperadas": [un_id]}, ensure_ascii=False) + "\n"
+                    + json.dumps({"pregunta": "zzz qqq", "esperadas": []}) + "\n", encoding="utf-8")
+    inf = evaluar(paq, leer_preguntas(ruta), umbral=0.0)
+    assert inf.acierto == 1.0
+    assert len(inf.resultados) == 2
+    assert main(["evaluar", str(okp), "--preguntas", str(ruta)]) == 0
+    assert "Acierto@3" in capsys.readouterr().out
+
+
+def test_preguntas_de_los_paquetes_son_validas():
+    from okp.evaluacion import leer_preguntas
+    for ruta in (RAIZ / "paquetes").glob("*/preguntas.jsonl"):
+        ids = set()
+        for md in (ruta.parent / "fichas").glob("*.md"):
+            ids |= {l.split(":", 1)[1].strip() for l in md.read_text(encoding="utf-8").splitlines() if l.startswith("id:")}
+        for d in leer_preguntas(ruta):
+            assert set(d["esperadas"]) <= ids, d
