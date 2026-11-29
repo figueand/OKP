@@ -1,0 +1,299 @@
+import { Paquete, evaluarSeguridad } from './okp.js';
+import * as embeddings from './embeddings.js';
+import * as llm from './llm.js';
+
+const $ = (id) => document.getElementById(id);
+const CONFIG = 'okp-config';
+const CACHE_PROPIOS = 'okp-paquetes-propios';
+
+const SUGERENCIAS = {
+  'org.okp.entrenamiento-general': [
+    'Nunca hice ejercicio, ¿cómo empiezo?',
+    '¿Cuántas repeticiones hago para ganar fuerza?',
+    '¿Cómo sé si estoy trotando muy fuerte?',
+    'Mi abuela se cae seguido, ¿qué ejercicios le sirven?',
+  ],
+  'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
+};
+
+const INSTRUCCIONES_BASE = `Reglas para responder:
+- Usá solo la información de las fichas. No agregues datos que no estén en ellas.
+- Después de cada dato, citá el identificador de la ficha entre corchetes, por ejemplo [eg-fuerza-series-001].
+- Respondé en 3 a 6 oraciones, claras y simples, en español.
+- Si las fichas no responden la pregunta, decí: "No tengo información sobre eso en este paquete."`;
+
+const estado = { paquete: null, buscar: null, modelo: null, indice: [], elegido: null, archivoPropio: null };
+
+// ---------- Conexión ----------
+function mostrarConexion() {
+  const sinRed = !navigator.onLine;
+  $('conexion').textContent = sinRed ? 'Sin internet ✓' : 'Con internet';
+  $('conexion').classList.toggle('sin-red', sinRed);
+}
+addEventListener('online', mostrarConexion);
+addEventListener('offline', mostrarConexion);
+
+// ---------- Utilidades ----------
+const escapar = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mb = (b) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} KB` : `${Math.round(b / 1e6)} MB`);
+const leerConfig = () => { try { return JSON.parse(localStorage.getItem(CONFIG)) || null; } catch { return null; } };
+const guardarConfig = (c) => localStorage.setItem(CONFIG, JSON.stringify(c));
+
+function progreso(fraccion, texto) {
+  $('progreso').hidden = false;
+  $('progreso-relleno').style.width = `${Math.round(Math.min(1, Math.max(0, fraccion)) * 100)}%`;
+  $('progreso-texto').textContent = texto;
+}
+
+function mostrar(pantalla) {
+  $('pantalla-preparar').hidden = pantalla !== 'preparar';
+  $('pantalla-chat').hidden = pantalla !== 'chat';
+  $('app').focus();
+}
+
+// ---------- Pantalla de preparación ----------
+function opcion(nombreGrupo, valor, titulo, detalle, { marcado = false, deshabilitado = false, etiqueta = '' } = {}) {
+  const l = document.createElement('label');
+  l.className = 'opcion';
+  l.innerHTML = `<input type="radio" name="${nombreGrupo}" value="${escapar(valor)}" ${marcado ? 'checked' : ''} ${deshabilitado ? 'disabled' : ''}>
+    <strong>${escapar(titulo)}${etiqueta}</strong><span>${escapar(detalle)}</span>`;
+  return l;
+}
+
+async function armarPreparar() {
+  const config = leerConfig();
+  try {
+    estado.indice = await (await fetch('./paquetes/index.json')).json();
+  } catch {
+    estado.indice = [];
+  }
+  const lista = $('lista-paquetes');
+  lista.replaceChildren();
+  // Por defecto, el paquete con más fichas (el de ejemplo queda para probar).
+  const porDefecto = [...estado.indice].sort((a, b) => b.fichas - a.fichas)[0]?.archivo;
+  estado.indice.forEach((p) => {
+    const etiqueta = p.sensible && p.fichas_revisadas < p.fichas ? '<span class="etiqueta">borrador</span>' : '';
+    lista.append(opcion('paquete', p.archivo, p.nombre,
+      `${p.descripcion} · ${p.fichas} fichas · ${mb(p.bytes)}`,
+      { marcado: (config?.paquete ?? porDefecto) === p.archivo, etiqueta }));
+  });
+  if (!estado.indice.length) lista.innerHTML = '<p class="nota">No se pudo leer la lista de paquetes. Abrí un archivo .okp.</p>';
+
+  const gpu = await llm.hayWebGPU();
+  const modelos = $('lista-modelos');
+  modelos.replaceChildren();
+  if (!gpu) {
+    $('aviso-webgpu').hidden = false;
+    $('aviso-webgpu').textContent = 'Este navegador no tiene WebGPU, que hace falta para la IA que redacta. Podés usar el modo búsqueda, o probar con Chrome actualizado en Android o en la computadora.';
+  }
+  const guardado = config?.modelo;
+  const elegido = guardado && guardado !== 'ninguno' && !llm.MODELOS.some((m) => m.id === guardado)
+    ? llm.MODELOS.find((m) => m.nombre === llm.nombreDe(guardado))?.id
+    : guardado ?? (gpu ? llm.MODELOS[0].id : 'ninguno');
+  for (const m of llm.MODELOS) {
+    const listo = gpu && (await llm.enCache(m.id));
+    modelos.append(opcion('modelo', m.id, m.nombre, m.detalle, {
+      marcado: elegido === m.id && gpu, deshabilitado: !gpu,
+      etiqueta: listo ? '<span class="etiqueta lista">descargado</span>' : '',
+    }));
+  }
+  modelos.append(opcion('modelo', 'ninguno', 'Solo búsqueda', 'Sin IA que redacte: muestra las fichas que responden tu pregunta · unos 120 MB',
+    { marcado: elegido === 'ninguno' || !gpu }));
+}
+
+$('abrir-archivo').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  try {
+    const p = await Paquete.abrir(bytes);
+    const cache = await caches.open(CACHE_PROPIOS);
+    await cache.put(`./propios/${encodeURIComponent(f.name)}`, new Response(bytes));
+    estado.archivoPropio = `propio:${f.name}`;
+    const lista = $('lista-paquetes');
+    lista.querySelectorAll('input').forEach((i) => { i.checked = false; });
+    lista.prepend(opcion('paquete', estado.archivoPropio, p.manifiesto.nombre, `Archivo propio · ${p.manifiesto.fichas} fichas`, { marcado: true }));
+  } catch (err) {
+    mostrarError(`Ese archivo no es un paquete OKP válido: ${err.message}`);
+  }
+});
+
+function mostrarError(texto) {
+  $('error-preparar').hidden = !texto;
+  $('error-preparar').textContent = texto || '';
+}
+
+async function bytesDelPaquete(archivo) {
+  if (archivo.startsWith('propio:')) {
+    const r = await (await caches.open(CACHE_PROPIOS)).match(`./propios/${encodeURIComponent(archivo.slice(7))}`);
+    if (!r) throw new Error('no se encontró el archivo propio guardado; volvé a abrirlo');
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  const r = await fetch(`./paquetes/${archivo}`);
+  if (!r.ok) throw new Error(`no se pudo descargar el paquete (${r.status})`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+async function preparar({ automatico = false } = {}) {
+  const archivo = automatico ? leerConfig().paquete : document.querySelector('input[name=paquete]:checked')?.value;
+  let modelo = automatico ? leerConfig().modelo : document.querySelector('input[name=modelo]:checked')?.value;
+  if (modelo && modelo !== 'ninguno') {
+    // Ajusta un modelo guardado a la versión que soporta esta placa de video (16 o 32 bits).
+    if (!(await llm.capacidadGPU())) modelo = 'ninguno';
+    else modelo = llm.MODELOS.find((m) => m.id === modelo || m.nombre === llm.nombreDe(modelo))?.id ?? 'ninguno';
+  }
+  if (!archivo) return mostrarError('Elegí un tema.');
+  mostrarError('');
+  $('preparar').disabled = true;
+  try {
+    progreso(0.02, 'Paso 1 de 3 · Abriendo el paquete…');
+    estado.paquete = await Paquete.abrir(await bytesDelPaquete(archivo));
+    if (!embeddings.soportado(estado.paquete.modelo)) throw new Error(`este paquete usa el modelo "${estado.paquete.modelo}", que la app no soporta (¿es un paquete de prueba?)`);
+
+    progreso(0.05, 'Paso 2 de 3 · Preparando el buscador…');
+    estado.buscar = await embeddings.cargar(estado.paquete.modelo, (c, t) =>
+      progreso(0.05 + 0.25 * (c / t), `Paso 2 de 3 · Descargando el buscador (${mb(c)} de ${mb(t)})…`));
+
+    estado.modelo = modelo === 'ninguno' ? null : modelo;
+    estado.avisoModelo = '';
+    if (estado.modelo) {
+      progreso(0.3, 'Paso 3 de 3 · Preparando la IA…');
+      try {
+        await llm.cargar(estado.modelo, (f, texto) =>
+          progreso(0.3 + 0.7 * f, `Paso 3 de 3 · ${texto.replace(/Fetching param cache\[(\d+)\/(\d+)\]/, 'Descargando la IA, parte $1 de $2').slice(0, 120)}`));
+      } catch (err) {
+        // Si la IA no arranca en este teléfono, la app sigue en modo búsqueda en vez de quedar trabada.
+        console.error(err);
+        estado.modelo = null;
+        estado.avisoModelo = `La IA no pudo arrancar en este teléfono (${err.message}). Seguís en modo búsqueda.`;
+      }
+    }
+    progreso(1, 'Listo. Ya podés usarlo sin internet.');
+    guardarConfig({ paquete: archivo, modelo });
+    abrirChat();
+  } catch (err) {
+    console.error(err);
+    mostrarError(`No se pudo preparar: ${err.message}`);
+    if (automatico) { await armarPreparar(); mostrar('preparar'); }
+  } finally {
+    $('preparar').disabled = false;
+  }
+}
+$('preparar').addEventListener('click', () => preparar());
+
+// ---------- Chat ----------
+function abrirChat() {
+  const m = estado.paquete.manifiesto;
+  $('tema-actual').textContent = `${m.nombre} · ${m.fichas} fichas`;
+  $('modelo-actual').textContent = estado.modelo
+    ? `IA: ${llm.nombreDe(estado.modelo)} · en tu teléfono`
+    : estado.avisoModelo || 'Modo búsqueda (sin IA que redacte)';
+  $('aviso-borrador').hidden = !(m.sensible && m.fichas_revisadas < m.fichas);
+  const sug = SUGERENCIAS[m.id] || [];
+  $('sugerencias').replaceChildren(...sug.map((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s;
+    b.addEventListener('click', () => preguntar(s));
+    return b;
+  }));
+  mostrar('chat');
+}
+
+$('cambiar').addEventListener('click', async () => { await armarPreparar(); $('progreso').hidden = true; mostrar('preparar'); });
+
+$('formulario').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('pregunta').value.trim();
+  if (q) preguntar(q);
+});
+$('pregunta').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('formulario').requestSubmit(); }
+});
+$('pregunta').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; });
+
+function citasConEnlaces(texto, idsValidos, n) {
+  return escapar(texto).replace(/\[([a-z0-9-]+-\d{3})\]/g, (todo, id) =>
+    idsValidos.includes(id) ? `<a class="cita" href="#f-${n}-${id}">${id}</a>` : todo);
+}
+
+function bloqueFuentes(hallazgos, n, abierto) {
+  if (!hallazgos.length) return '';
+  const fichas = hallazgos.map((h) => `
+    <article class="ficha" id="f-${n}-${h.id}">
+      <h3>${escapar(h.titulo)}</h3>
+      <p class="cuerpo">${escapar(h.texto.replace(/\*\*/g, ''))}</p>
+      <p class="fuente">${escapar(h.id)} · ${h.revisada ? 'revisada' : 'sin revisar'}</p>
+    </article>`).join('');
+  return `<details class="fuentes" ${abierto ? 'open' : ''}><summary>De dónde sale (${hallazgos.length} ${hallazgos.length === 1 ? 'ficha' : 'fichas'})</summary>${fichas}</details>`;
+}
+
+let contador = 0;
+async function preguntar(pregunta) {
+  const n = ++contador;
+  $('pregunta').value = '';
+  $('pregunta').style.height = 'auto';
+  $('enviar').disabled = true;
+  $('sugerencias').hidden = true;
+  const conv = $('conversacion');
+  const burbuja = document.createElement('p');
+  burbuja.className = 'burbuja-pregunta';
+  burbuja.textContent = pregunta;
+  const caja = document.createElement('div');
+  caja.className = 'respuesta';
+  conv.append(burbuja, caja);
+  caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const p = estado.paquete;
+  const seg = evaluarSeguridad(pregunta, p.seguridad);
+  const avisos = seg.mensajes.map((m) =>
+    `<p class="mensaje-seguridad ${seg.llamarAlModelo ? '' : 'urgente'}">${escapar(m)}</p>`).join('');
+  const pieAviso = seg.aviso ? `<p class="aviso-ia">${escapar(seg.aviso)}</p>` : '';
+
+  try {
+    if (!seg.llamarAlModelo) {
+      caja.innerHTML = avisos + pieAviso;
+      return;
+    }
+    caja.innerHTML = `${avisos}<p class="texto escribiendo">Buscando en las fichas…</p>`;
+    const vector = await estado.buscar(pregunta);
+    const hallazgos = p.buscar(pregunta, vector, { k: 3 });
+    if (!hallazgos.length) {
+      caja.innerHTML = `${avisos}<p class="sin-info">No tengo información sobre eso en este paquete.</p>${pieAviso}`;
+      return;
+    }
+    const ids = hallazgos.map((h) => h.id);
+    if (!estado.modelo) {
+      const h = hallazgos[0];
+      const idea = (h.texto.match(/\*\*(Idea clave|Key idea):\*\*\s*([^\n]+)/) || [])[2] || h.texto.slice(0, 300);
+      caja.innerHTML = `${avisos}<p class="texto">${escapar(idea.charAt(0).toUpperCase() + idea.slice(1))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>${bloqueFuentes(hallazgos, n, true)}${pieAviso}`;
+      return;
+    }
+    const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();
+    const texto = caja.querySelector('.texto');
+    await llm.responder(instrucciones, p.armarPedido(pregunta, hallazgos), (parcial) => {
+      texto.innerHTML = citasConEnlaces(parcial, ids, n);
+    });
+    texto.classList.remove('escribiendo');
+    caja.insertAdjacentHTML('beforeend', bloqueFuentes(hallazgos, n, false) + pieAviso);
+  } catch (err) {
+    console.error(err);
+    caja.innerHTML = `${avisos}<p class="error">Hubo un problema: ${escapar(err.message)}</p>`;
+  } finally {
+    $('enviar').disabled = false;
+  }
+}
+
+// ---------- Inicio ----------
+mostrarConexion();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('service worker', e));
+}
+if (leerConfig()?.paquete) {
+  mostrar('preparar');
+  $('preparar').disabled = true;
+  progreso(0, 'Abriendo lo que ya descargaste…');
+  preparar({ automatico: true });
+} else {
+  armarPreparar().then(() => mostrar('preparar'));
+}

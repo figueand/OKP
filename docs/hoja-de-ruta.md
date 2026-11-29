@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 0.1 — Norma y herramientas | Norma ES/EN, esquemas JSON, validador, constructor, verificador, búsqueda de referencia, skill de Claude Code, paquete de ejemplo | Hecho (borrador) |
 | 0.2 — Primeros paquetes | Entrenamiento general (ES, piloto de 22 fichas hecho), Primeros auxilios básicos (ES/EN, desde guías públicas), Huerta urbana (ES) | En curso |
-| 0.3 — App lectora | App Android de referencia (fork de PocketPal u OfflineOS, ambas MIT) con selector de paquetes y reglas de seguridad | Pendiente |
+| 0.3 — App lectora | App web de referencia instalable y sin internet ([`app/`](../app/), hecha); después app Android (fork de PocketPal u OfflineOS, ambas MIT) | En curso |
 | 0.3b — Red de teléfonos | Compartir paquetes y cálculo entre teléfonos cercanos sin internet ([RFC 0001](rfc/0001-red-de-telefonos.md)); primero medir con 2 teléfonos | Propuesta |
 | 0.4 — Repositorio comunitario | Catálogo de paquetes, valoraciones positivas, firmas de revisores | Pendiente |
 | 1.0 — Norma estable | Pruebas de conformidad completas y al menos dos apps compatibles | Pendiente |

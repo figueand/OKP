@@ -11,6 +11,9 @@ community creates, reviews and shares packs. Everything is open source and non-p
 
 **Status:** draft 0.1. We are looking for feedback, first packs and compatible apps.
 
+**▶ Try it on your phone:** https://figueand.github.io/OKP/ — download once, then it works in airplane mode.
+The reference web app lives in [`app/`](app/).
+
 ## How it works
 
 1. You write **cards** ("fichas"): one idea per card, up to 200 words, always with a source.
@@ -45,6 +48,7 @@ For a real pack with the spec's embedding model (`intfloat/multilingual-e5-small
 - [`spec/`](spec/) — the specification ([Spanish, normative](spec/okp-0.1.md) · [English](spec/okp-0.1.en.md)) and JSON schemas
 - [`herramientas/okp/`](herramientas/okp/) — reference Python tools: validate, build, verify, search
 - [`paquetes/`](paquetes/) — example source packs
+- [`app/`](app/) — reference web app: in-browser AI, fully offline (WebLLM + transformers.js + SQLite)
 - [`.claude/skills/crear-paquete-okp/`](.claude/skills/crear-paquete-okp/) — Claude Code skill to create packs
 - [`docs/`](docs/) — [roadmap](docs/hoja-de-ruta.md) and [proposals (RFCs)](docs/rfc/), e.g. [nearby phone network](docs/rfc/0001-red-de-telefonos.md): phones sharing packs and compute offline
 

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OKP · IA sin internet</title>
+  <meta name="description" content="Preguntale a una IA que funciona en tu celular sin internet y te dice de dónde sale cada respuesta.">
+  <meta name="theme-color" content="#14322b">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icono-192.png">
+  <link rel="stylesheet" href="./src/estilo.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="./" aria-label="OKP, inicio"><span class="logo" aria-hidden="true">◆</span> OKP <small>IA sin internet</small></a>
+    <span id="conexion" class="conexion" role="status"></span>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <section id="pantalla-preparar" class="pantalla" hidden>
+      <h1>Una IA que funciona en tu celular, <em>sin internet</em>, y te dice de dónde sale cada respuesta.</h1>
+      <p class="bajada">Se descarga una sola vez. Después podés activar el modo avión y seguir preguntando. Tus preguntas no salen del teléfono.</p>
+
+      <h2><span class="paso">1</span> Elegí un tema</h2>
+      <div id="lista-paquetes" class="opciones" role="radiogroup" aria-label="Paquetes de conocimiento"></div>
+      <label class="archivo">
+        <input type="file" id="abrir-archivo" accept=".okp">
+        o abrí un archivo <code>.okp</code> que tengas
+      </label>
+
+      <h2><span class="paso">2</span> Elegí la IA</h2>
+      <p id="aviso-webgpu" class="nota" hidden></p>
+      <div id="lista-modelos" class="opciones" role="radiogroup" aria-label="Modelo de IA"></div>
+
+      <button id="preparar" class="boton-principal" type="button">Descargar y preparar</button>
+      <div id="progreso" class="progreso" hidden aria-live="polite">
+        <div class="barra-progreso"><div id="progreso-relleno"></div></div>
+        <p id="progreso-texto"></p>
+      </div>
+      <p id="error-preparar" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="pantalla-chat" class="pantalla" hidden>
+      <div class="cabecera-chat">
+        <div>
+          <p class="tema-actual" id="tema-actual"></p>
+          <p class="modelo-actual" id="modelo-actual"></p>
+        </div>
+        <button id="cambiar" class="boton-chico" type="button">Cambiar</button>
+      </div>
+      <p id="aviso-borrador" class="borrador" hidden>
+        Paquete en <strong>borrador</strong>: todavía no lo revisó una persona con experiencia en el tema. Usalo con criterio.
+      </p>
+      <div id="conversacion" class="conversacion" aria-live="polite"></div>
+      <div id="sugerencias" class="sugerencias"></div>
+      <form id="formulario" class="formulario">
+        <label for="pregunta" class="solo-lectores">Tu pregunta</label>
+        <textarea id="pregunta" rows="1" placeholder="Escribí tu pregunta…" required></textarea>
+        <button type="submit" id="enviar" class="boton-enviar" aria-label="Preguntar">➤</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <a href="https://github.com/figueand/OKP">Proyecto libre OKP</a> · código Apache 2.0 · paquetes CC BY-SA 4.0
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
