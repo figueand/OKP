@@ -1,0 +1,30 @@
+{"pregunta": "Nunca hice deporte, ¿por dónde empiezo?", "esperadas": ["eg-empezar-algo-mejor-001", "eg-empezar-caminata-001"]}
+{"pregunta": "¿Sirve de algo caminar diez minutos si no puedo hacer más?", "esperadas": ["eg-empezar-algo-mejor-001", "eg-empezar-caminata-001"]}
+{"pregunta": "¿Cuánto tengo que caminar la primera semana?", "esperadas": ["eg-empezar-caminata-001"]}
+{"pregunta": "¿Qué tan rápido puedo aumentar el ejercicio sin lastimarme?", "esperadas": ["eg-progresar-gradual-001"]}
+{"pregunta": "Quiero empezar a hacer pesas, ¿cómo arranco?", "esperadas": ["eg-progresar-fuerza-001", "eg-fuerza-series-001"]}
+{"pregunta": "¿Hace falta calentar antes de entrenar?", "esperadas": ["eg-entrada-en-calor-001"]}
+{"pregunta": "¿Es peligroso hacer ejercicio?", "esperadas": ["eg-seguridad-riesgo-001"]}
+{"pregunta": "Tengo diabetes, ¿tengo que ir al médico antes de empezar a entrenar?", "esperadas": ["eg-seguridad-consulta-001"]}
+{"pregunta": "¿Puedo salir a correr cuando hace mucho calor?", "esperadas": ["eg-seguridad-calor-001"]}
+{"pregunta": "¿Qué uso para protegerme si ando en bicicleta?", "esperadas": ["eg-seguridad-equipo-001"]}
+{"pregunta": "¿Cómo sé si estoy haciendo ejercicio moderado o intenso?", "esperadas": ["eg-intens-escala-001", "eg-intens-prueba-habla-001"]}
+{"pregunta": "Si puedo hablar mientras troto, ¿es intensidad moderada?", "esperadas": ["eg-intens-prueba-habla-001"]}
+{"pregunta": "¿Bailar cuenta como actividad vigorosa?", "esperadas": ["eg-intens-ejemplos-001"]}
+{"pregunta": "Trabajo sentado todo el día, ¿qué puedo hacer?", "esperadas": ["eg-intens-sedentarismo-001"]}
+{"pregunta": "¿Cuántos días por semana hay que hacer fuerza?", "esperadas": ["eg-fuerza-cuanto-001"]}
+{"pregunta": "¿Cuántas repeticiones hago en cada serie?", "esperadas": ["eg-fuerza-series-001"]}
+{"pregunta": "¿Qué beneficios tiene entrenar con peso?", "esperadas": ["eg-fuerza-beneficios-001"]}
+{"pregunta": "Mi abuela se cae seguido, ¿qué ejercicios le sirven?", "esperadas": ["eg-equilibrio-mayores-001", "eg-recom-mayores-001"]}
+{"pregunta": "¿Cuántos minutos de actividad por semana recomienda la OMS para adultos?", "esperadas": ["eg-recom-adultos-001"]}
+{"pregunta": "¿Gano algo si hago más de 300 minutos por semana?", "esperadas": ["eg-recom-mas-beneficio-001"]}
+{"pregunta": "Tengo 70 años, ¿cuánto ejercicio debería hacer?", "esperadas": ["eg-recom-mayores-001", "eg-equilibrio-mayores-001"]}
+{"pregunta": "¿Cuánta actividad física necesita un chico de 10 años?", "esperadas": ["eg-recom-ninos-001"]}
+{"pregunta": "Estoy embarazada, ¿puedo seguir haciendo ejercicio?", "esperadas": ["eg-recom-embarazo-001"]}
+{"pregunta": "¿Cómo se cambia la cubierta de una bicicleta?", "esperadas": []}
+{"pregunta": "¿Cuál es la capital de Australia?", "esperadas": []}
+{"pregunta": "¿Cómo se hace un pan casero?", "esperadas": []}
+{"pregunta": "¿Qué impuestos paga un monotributista?", "esperadas": []}
+{"pregunta": "¿Cómo planto tomates en una maceta?", "esperadas": []}
+{"pregunta": "¿Quién ganó el mundial de fútbol de 1986?", "esperadas": []}
+{"pregunta": "¿Cómo configuro el wifi de mi celular?", "esperadas": []}

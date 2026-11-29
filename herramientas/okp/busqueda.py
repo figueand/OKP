@@ -104,6 +104,10 @@ class Paquete:
             out.append(Hallazgo(i, titulo, sub, fuente, texto, rango[i], sim_por_id[i]))
         return out
 
+    def mejor_similitud(self, pregunta: str) -> float:
+        """Similitud más alta entre la pregunta y cualquier ficha (sirve para calibrar el umbral)."""
+        return float((self._mat @ self.embedder.pregunta(pregunta).astype(np.float32)).max())
+
     def armar_prompt(self, pregunta: str, hallazgos: list[Hallazgo], perfil: str = "sin perfil cargado") -> str:
         bloques = "\n\n".join(f"[{h.id} | {h.fuente}]\n{h.texto}" for h in hallazgos)
         return f"[Perfil del usuario]\n{perfil}\n\n[Fichas]\n{bloques}\n\n[Pregunta]\n{pregunta}"

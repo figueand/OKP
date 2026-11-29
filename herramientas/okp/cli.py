@@ -4,6 +4,7 @@
   python -m okp construir paquetes/mi-paquete --salida dist
   python -m okp verificar dist/mi-paquete-0.1.0.okp [--publicar]
   python -m okp buscar    dist/mi-paquete-0.1.0.okp "mi pregunta" [--subtema x] [--prompt]
+  python -m okp evaluar   dist/mi-paquete-0.1.0.okp [--preguntas paquetes/mi-paquete/preguntas.jsonl]
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from . import embeddings as emb
 from .busqueda import Paquete
+from .evaluacion import evaluar, leer_preguntas
 from .fichas import validar_carpeta
 from .paquete import ErrorPaquete, construir, verificar
 
@@ -48,6 +50,13 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--subtema")
     b.add_argument("--umbral", type=float, default=None, help="similitud mínima (por defecto, la de la norma para el modelo)")
     b.add_argument("--prompt", action="store_true", help="muestra el prompt que recibiría el modelo")
+
+    e = sub.add_parser("evaluar", help="mide la búsqueda con preguntas de prueba (preguntas.jsonl)")
+    e.add_argument("okp", type=Path)
+    e.add_argument("--preguntas", type=Path, help="por defecto, paquetes/<carpeta>/preguntas.jsonl según el id del paquete")
+    e.add_argument("-k", type=int, default=3)
+    e.add_argument("--umbral", type=float, default=None)
+    e.add_argument("--detalle", action="store_true", help="muestra cada pregunta")
 
     a = p.parse_args(argv)
 
@@ -89,7 +98,33 @@ def main(argv: list[str] | None = None) -> int:
         for h in hall:
             print(f"[{h.id}] {h.titulo}  (similitud {h.similitud:.2f}, rrf {h.puntaje:.4f})\n    Fuente: {h.fuente}")
         return 0
+    if a.cmd == "evaluar":
+        paq = Paquete(a.okp)
+        ruta = a.preguntas or _buscar_preguntas(paq.manifiesto["id"])
+        if not ruta or not ruta.exists():
+            print("No encontré preguntas.jsonl. Indicá la ruta con --preguntas.")
+            return 1
+        inf = evaluar(paq, leer_preguntas(ruta), a.k, a.umbral)
+        for r in inf.resultados:
+            if a.detalle or not r.correcta:
+                marca = "ok " if r.correcta else "MAL"
+                obt = ", ".join(r.obtenidas) or "sin información"
+                print(f"{marca} {r.pregunta}  (similitud {r.similitud:.3f})\n      dio: {obt}")
+        pct = lambda x: "—" if x is None else f"{x:.0%}"
+        print(f"\n{paq.manifiesto['nombre']} · {len(inf.resultados)} preguntas")
+        print(f"  Acierto@{a.k} (preguntas del tema):          {pct(inf.acierto)}")
+        print(f"  Silencio correcto (preguntas fuera del tema): {pct(inf.silencio_correcto)}")
+        print(f"  Silencio de más (del tema sin respuesta):     {inf.silencio_de_mas}")
+        return 0
     return 2
+
+
+def _buscar_preguntas(id_paquete: str) -> Path | None:
+    raiz = Path(__file__).resolve().parents[2] / "paquetes"
+    for yaml in raiz.glob("*/paquete.yaml"):
+        if f"id: {id_paquete}" in yaml.read_text(encoding="utf-8"):
+            return yaml.parent / "preguntas.jsonl"
+    return None
 
 
 if __name__ == "__main__":
