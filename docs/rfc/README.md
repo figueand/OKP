@@ -10,6 +10,7 @@ Los cambios a la norma se proponen como RFC:
 ## Propuestas abiertas
 
 - [RFC 0001: red de teléfonos cercanos](0001-red-de-telefonos.md) (en discusión)
+- [RFC 0002: protocolo de RAG](0002-protocolo-rag.md) (borrador)
 
 ## Propuestas pendientes
 
