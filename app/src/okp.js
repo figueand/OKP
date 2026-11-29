@@ -40,7 +40,12 @@ export function evaluarSeguridad(pregunta, seguridad) {
 
 function consultaFts(pregunta) {
   const palabras = (pregunta.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []).filter((p) => p.length > 2);
-  return palabras.map((p) => `"${p.replaceAll('"', '')}"`).join(' OR ');
+  // Palabras de 7 letras o más se buscan por sus 6 primeras letras (norma, sección 8):
+  // así "embarazada" encuentra "embarazo" y "entrenar" encuentra "entrenamiento".
+  return palabras.map((p) => {
+    const t = p.replaceAll('"', '');
+    return [...t].length >= 7 ? `"${[...t].slice(0, 6).join('')}"*` : `"${t}"`;
+  }).join(' OR ');
 }
 
 export class Paquete {

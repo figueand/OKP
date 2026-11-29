@@ -36,7 +36,9 @@ Sin cambios respecto de la sección 7: se compara la pregunta (minúsculas, sin 
 
 ### Paso 2. Preparar la consulta
 
-1. **Texto para palabras:** minúsculas, sin tildes, palabras de 3 letras o más, unidas con `OR`.
+1. **Texto para palabras:** minúsculas, sin tildes, palabras de 3 letras o más, unidas con `OR`. Las de 7
+   letras o más se buscan por sus 6 primeras letras (`"embara"*`): FTS5 no conoce las raíces del español y
+   "embarazada" no encontraba "embarazo". Con este cambio, acierto@3 pasó de 91 % a 96 % (ya está en la norma).
 2. **Texto para vectores:** la pregunta tal cual con el prefijo que pida el modelo de embeddings. Con
    `multilingual-e5-small`: `"query: " + pregunta` para la pregunta y `"passage: " + texto` para las fichas.
    El manifiesto 0.2 DEBE indicar ambos prefijos en `embeddings.prefijo_pregunta` y
