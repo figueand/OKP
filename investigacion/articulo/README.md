@@ -12,3 +12,5 @@ Ruta elegida (30 nov 2026), de lo gratis a lo formal:
 | — | JOSS (software) | artículo del software | gratis | esperar: pide historia pública larga |
 
 Archivos: `borrador-en.md` (artículo en inglés) · `../adaptar.md` (cómo lo usa otro proyecto).
+
+Hecho: Zenodo (30 nov 2026) → DOI de todas las versiones 10.5281/zenodo.24690527 (v0.2.1: 10.5281/zenodo.24690528).
