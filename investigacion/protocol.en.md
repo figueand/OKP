@@ -87,6 +87,7 @@ Before submission, check whether the target journal requires ethics review for t
 | 2026-11-30 | Version 1 | — |
 | 2026-11-30 | Version 1.2, **after** registration and **before** any data: phone preparation (self-reported restart, closed apps, battery saver off; free storage) added as a covariate; hypotheses, primary measures and analyses unchanged; exploratory H1/H2 by preparation added | Reduce noise from memory used by other apps |
 | 2026-11-30 | App change (not a protocol change): the model receives 2 cards instead of 3, without the source URL, and the context window drops from 4096 to 2048 tokens. Results are separated by app version | The first result (author's Moto G77) froze on the first model answer |
+| 2026-11-30 | App change: if the model says "no information" while retrieval found cards, the card is shown and counted as a "false refusal" in the report (descriptive data for H5) | On the Moto G77, Llama 3.2 1B did this twice with the right card in the prompt |
 | 2026-11-30 | Version 1.1, before registration: installation as unit, first attempt, "interrupted", standard speed test, battery, external questions for H4, Reddit privacy | Pre-registration review (revision-previa.md) |
 
 ## 10. Timeline

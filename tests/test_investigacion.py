@@ -17,7 +17,7 @@ OKP · resultado en mi teléfono / my phone result
 - Carga / Load: interrumpida mientras cargaba
 - Intentos / Attempts: 2 · primero / first: no arrancó · pestaña oculta / tab hidden: sí/yes
 - Prueba estándar / Standard test: -
-- Respuestas / Answers: 0
+- Respuestas / Answers: 2 · tokens/s: 3.1 · 1.ª palabra / first token: 40.2 s · ilegibles / garbled: 0 · «no tengo información» con fichas / false refusals: 2
 - Búsqueda / Search: 340 ms
 - Batería / Battery: 54 % · cargando / charging
 - Preparación / Prep: reinició / restarted: sí/yes · cerró apps / closed apps: no · ahorro apagado / saver off: sí/yes · libre / free: 3.4 GB
@@ -36,6 +36,7 @@ def test_lee_un_bloque_con_traba():
     assert f["carga"] == "interrumpida" and f["familia_ia"] == "llama-3.2-1b"
     assert f["intentos"] == 2 and f["primer_resultado"] == "error" and f["pestana_oculta"] == 1
     assert f["std_tokens_s"] is None and f["bateria_pct"] == 54 and f["cargando"] == 1
+    assert f["respuestas"] == 2 and f["negativas_falsas"] == 2 and f["ttft_s"] == 40.2
     assert f["prep_reinicio"] == 1 and f["prep_apps"] == 0 and f["prep_ahorro"] == 1 and f["libre_gb"] == 3.4
     assert f["modo"] == "busqueda" and f["busqueda_ms"] == 340
     assert f["id_prueba"] == "x9y8z7w6" and f["version_app"] == "abc1234"

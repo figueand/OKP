@@ -37,6 +37,7 @@ Lo arma `scripts/importar.py`. Para analizar, la unidad es el teléfono (`id_pru
 | tokens_s | Mediana de tokens por segundo / median decode tokens/s | número |
 | ttft_s | Mediana de segundos hasta la primera palabra | número |
 | ilegibles | Respuestas cortadas por texto roto / garbled | número |
+| negativas_falsas | Respuestas en que la IA dijo «no tengo información» aunque la búsqueda encontró fichas (la app muestra la ficha) / false refusals | número |
 | busqueda_ms | Mediana de milisegundos por búsqueda | número |
 | comentario | Lo que escribió la persona | texto |
 

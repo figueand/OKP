@@ -122,6 +122,7 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 | 30 nov 2026 | Versión 1.1, antes del registro: instalación como unidad, primer intento, «interrumpida», prueba estándar, batería, preguntas externas para H4, privacidad de Reddit | Revisión previa ([revision-previa.md](revision-previa.md)) |
 | 30 nov 2026 | Versión 1.2, **después** del registro y **antes** de cualquier dato: se agrega la preparación del teléfono como covariable (no cambia hipótesis, medidas principales ni análisis). Análisis exploratorio agregado: H1 y H2 según la preparación | Reducir el ruido de la memoria ocupada por otras apps |
 | 30 nov 2026 | Cambio de la app (no del protocolo): a la IA se le mandan 2 fichas en vez de 3, sin la dirección web de la fuente, y la ventana de contexto baja de 4096 a 2048 tokens. Los resultados se separan por versión de la app | El primer resultado (del autor, Moto G77) se trabó en la primera respuesta de la IA |
+| 30 nov 2026 | Cambio de la app: si la IA dice «no tengo información» pero la búsqueda encontró fichas, se muestra la ficha y se cuenta como «negativa falsa» en el reporte (dato descriptivo para H5) | En el Moto G77, Llama 3.2 1B respondió así dos veces con la ficha correcta en el pedido |
 
 ## 10. Calendario
 

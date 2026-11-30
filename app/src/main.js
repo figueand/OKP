@@ -438,7 +438,14 @@ async function preguntar(pregunta) {
       if (textoRoto(parcial)) { roto = true; return false; }
       texto.innerHTML = citasConEnlaces(parcial, ids, n);
     });
-    prueba.respuesta(uso, roto);
+    // Si la IA dice que no tiene información pero la búsqueda sí encontró fichas, no se le cree: se muestra la ficha.
+    // Las IA chicas (1B) a veces copian esa frase de las instrucciones aunque la ficha esté en el pedido.
+    const nego = !roto && hallazgos.length > 0 && /no tengo informaci[oó]n/i.test(texto.textContent || '');
+    prueba.respuesta(uso, roto, nego);
+    if (nego) {
+      caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono dijo que no tenía información, pero el paquete sí tiene fichas sobre tu pregunta. Te muestro la más cercana, tal cual está en el paquete.</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
+      return;
+    }
     if (roto) {
       // La IA escribió texto ilegible: se descarta y se muestran las fichas, como en el modo búsqueda.
       caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono escribió una respuesta ilegible y la corté. Estas son las fichas que encontró. Si vuelve a pasar, tocá «Cambiar» y elegí otra IA o el modo búsqueda.</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;

@@ -25,7 +25,7 @@ COLUMNAS = [
     "fuente", "ref", "del_autor", "fecha", "version_app", "id_prueba", "telefono", "sistema", "navegador", "familia_navegador",
     "memoria_gb", "nucleos", "gpu", "gpu_f16", "gpu_buffer_mb", "modo", "modelo_ia", "familia_ia",
     "carga", "segundos_carga", "intentos", "primer_resultado", "pestana_oculta",
-    "std_tokens_s", "std_ttft_s", "std_prefill_s", "bateria_pct", "cargando", "prep_reinicio", "prep_apps", "prep_ahorro", "libre_gb", "respuestas", "tokens_s", "ttft_s", "ilegibles", "busqueda_ms", "comentario",
+    "std_tokens_s", "std_ttft_s", "std_prefill_s", "bateria_pct", "cargando", "prep_reinicio", "prep_apps", "prep_ahorro", "libre_gb", "respuestas", "tokens_s", "ttft_s", "ilegibles", "negativas_falsas", "busqueda_ms", "comentario",
 ]
 
 
@@ -111,6 +111,7 @@ def analizar_bloque(texto: str, fuente: str, ref: str, autor: str = "") -> dict:
         "libre_gb": numero(r"free: ([\d.]+) GB", prep),
         "respuestas": numero(r"^(\d+)", resp) or 0, "tokens_s": numero(r"tokens/s: ([\d.]+)", resp),
         "ttft_s": numero(r"first token: ([\d.]+)", resp), "ilegibles": numero(r"garbled: (\d+)", resp),
+        "negativas_falsas": numero(r"false refusals: (\d+)", resp),
         "busqueda_ms": numero(r"(\d+) ms", campo(texto, "Búsqueda")),
         "comentario": campo(texto, "Comentario"),
     }
