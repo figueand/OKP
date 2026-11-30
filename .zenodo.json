@@ -1,0 +1,11 @@
+{
+  "title": "OKP (Open Knowledge Pack): offline, source-grounded AI on phones and an open measurement protocol",
+  "upload_type": "software",
+  "description": "Open format for offline knowledge packs (.okp), reference tools, a browser app and a prospective, crowdsourced protocol for measuring offline RAG on ordinary phones. Protocol in investigacion/ (Spanish and English).",
+  "creators": [
+    {"name": "Figueroa, Andres Jesus", "affiliation": "Independent researcher", "orcid": "0009-0005-7802-1324"}
+  ],
+  "license": "Apache-2.0",
+  "keywords": ["offline AI", "on-device inference", "retrieval-augmented generation", "WebGPU", "mobile devices", "open protocol"],
+  "access_right": "open"
+}

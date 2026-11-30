@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Si usás OKP o su protocolo de investigación, citalo así. / If you use OKP or its research protocol, please cite it as below."
+title: "OKP (Open Knowledge Pack): paquetes de conocimiento para IA sin internet en el teléfono y protocolo abierto de medición"
+type: software
+authors:
+  - family-names: Figueroa
+    given-names: Andres Jesus
+    affiliation: "Investigador independiente / Independent researcher"
+    orcid: "https://orcid.org/0009-0005-7802-1324"
+repository-code: "https://github.com/figueand/OKP"
+url: "https://figueand.github.io/OKP/"
+license: Apache-2.0
+date-released: 2026-11-30
+keywords:
+  - offline AI
+  - on-device inference
+  - retrieval-augmented generation
+  - WebGPU
+  - mobile devices
+  - open protocol

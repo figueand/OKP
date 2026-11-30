@@ -4,8 +4,8 @@
 
 # A prospective, crowdsourced protocol for measuring offline, source-grounded AI on ordinary phones
 
-**Author:** [NOMBRE APELLIDO]¹ · ORCID [0000-0000-0000-0000]
-¹ [Afiliación o «Independent researcher»], Mendoza, Argentina
+**Author:** Andres Jesus Figueroa¹ · ORCID [0009-0005-7802-1324](https://orcid.org/0009-0005-7802-1324)
+¹ Independent researcher, Mendoza, Argentina
 
 **Keywords:** on-device inference; retrieval-augmented generation; offline AI; WebGPU; mobile devices; crowdsourcing;
 abstention; open protocol
@@ -139,7 +139,7 @@ https://figueand.github.io/OKP/. Archived release: [DOI de Zenodo]. Preregistrat
 
 ## Author contributions, funding and competing interests
 
-[NOMBRE]: conceptualization, software, methodology, writing. Software development and drafting were assisted by an
+A. J. Figueroa: conceptualization, software, methodology, writing. Software development and drafting were assisted by an
 AI coding assistant (Claude, Anthropic) under the author's direction; the author reviewed all content.
 No funding. No competing interests.
 
