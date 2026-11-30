@@ -152,4 +152,5 @@ h2 { font-size: 1.1rem; margin: 28px 0 10px; display: flex; align-items: center;
 .botones-dialogo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .botones-dialogo .boton-principal { width: auto; margin-top: 0; padding: 10px 22px; min-height: 44px; }
 .botones-dialogo a.boton-chico { display: inline-flex; align-items: center; text-decoration: none; }
+.botones-dialogo a.boton-principal { display: inline-flex; align-items: center; text-decoration: none; }
 .pie p { margin: 0 0 10px; }

@@ -447,14 +447,22 @@ $('abrir-resultado').addEventListener('click', async () => {
   $('medir-velocidad').hidden = !estado.modelo;
   if (!$('dialogo-resultado').open) { $('copiado').textContent = ''; $('dialogo-resultado').showModal(); }
 });
-$('copiar-resultado').addEventListener('click', async () => {
+async function copiarResultado() {
   try {
     await navigator.clipboard.writeText($('texto-resultado').value);
   } catch {
     $('texto-resultado').select();
     document.execCommand('copy');
   }
+}
+$('copiar-resultado').addEventListener('click', async () => {
+  await copiarResultado();
   $('copiado').textContent = 'Copiado. Pegalo en Reddit o en GitHub.';
+});
+// Copia y deja que el enlace abra el hilo de resultados (Discussions #18) en otra pestaña.
+$('hilo-resultado').addEventListener('click', () => {
+  copiarResultado();
+  $('copiado').textContent = 'Copiado. En el hilo, tocá «Write a reply» o «Comment» y pegá el texto.';
 });
 $('cerrar-resultado').addEventListener('click', () => $('dialogo-resultado').close());
 
