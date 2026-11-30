@@ -112,6 +112,7 @@ async function armarPreparar() {
   }
   modelos.append(opcion('modelo', 'ninguno', 'Solo búsqueda', 'Sin IA que redacte: muestra las fichas que responden tu pregunta · unos 120 MB',
     { marcado: elegido === 'ninguno' || !gpu }));
+  mostrarPreparacion();
 }
 
 $('abrir-archivo').addEventListener('change', async (e) => {
@@ -212,6 +213,8 @@ async function preparar({ automatico = false } = {}) {
     if (estado.modelo) {
       progreso(0.3, 'Paso 3 de 3 · Preparando la IA…');
       prueba.iaCargando(estado.modelo);
+      prueba.preparacion({ reinicio: $('prep-reinicio').checked, apps: $('prep-apps').checked,
+        ahorro: $('prep-ahorro').checked, libre_gb: await espacioLibreGB() });
       const inicio = performance.now();
       try {
         await llm.cargar(estado.modelo, (f, texto) =>
@@ -240,6 +243,33 @@ async function preparar({ automatico = false } = {}) {
   }
 }
 $('preparar').addEventListener('click', () => preparar());
+
+// ---------- Preparar el teléfono ----------
+async function espacioLibreGB() {
+  try {
+    const { quota, usage } = await navigator.storage.estimate();
+    return Math.round(((quota - usage) / 1e9) * 10) / 10;
+  } catch { return null; }
+}
+async function mostrarEspacio() {
+  const libre = await espacioLibreGB();
+  $('espacio').textContent = libre == null ? '' : `Espacio disponible para la app: unos ${libre} GB.`;
+}
+function mostrarPreparacion() {
+  const ia = document.querySelector('input[name=modelo]:checked')?.value;
+  $('preparacion').hidden = !ia || ia === 'ninguno';
+  if (!$('preparacion').hidden) mostrarEspacio();
+}
+document.addEventListener('change', (e) => { if (e.target.name === 'modelo') mostrarPreparacion(); });
+$('liberar-espacio').addEventListener('click', async () => {
+  const elegido = document.querySelector('input[name=modelo]:checked')?.value;
+  $('espacio').textContent = 'Borrando…';
+  const n = await llm.borrarOtras(elegido);
+  await mostrarEspacio();
+  $('espacio').textContent = `${n ? `Borré ${n} IA que no usás. ` : 'No había otras IA descargadas. '}${$('espacio').textContent}`;
+  await armarPreparar();
+  document.querySelector(`input[name=modelo][value="${elegido}"]`)?.click();
+});
 
 // ---------- Chat ----------
 // Botón «Pasar a …» de una respuesta que vino de otro paquete.

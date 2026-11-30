@@ -1,8 +1,8 @@
 # Protocolo de investigación · OKP en teléfonos
 
-Versión 1.1 · 30 de noviembre de 2026 · [English](protocol.en.md)
+Versión 1.2 · 30 de noviembre de 2026 · [English](protocol.en.md)
 
-**Prerregistrado en OSF:** https://osf.io/5rncj (30 nov 2026, release v0.3.0)
+**Prerregistrado en OSF:** https://osf.io/5rncj (30 nov 2026, versión 1.1, release v0.3.0; los cambios posteriores están en la sección 9)
 
 Este protocolo se escribe **antes** de juntar los datos, para que el análisis no se acomode a los resultados.
 Cualquier cambio posterior se anota en la sección 9 con su fecha.
@@ -51,6 +51,7 @@ Ver el detalle de cada columna en [datos/diccionario.md](datos/diccionario.md).
 | Velocidad (principal) | **prueba estándar**: el mismo pedido y exactamente 128 tokens de salida en todos los teléfonos; tokens por segundo y segundos hasta la primera palabra (WebLLM) |
 | Velocidad (secundaria) | lo mismo en las preguntas libres de la persona (no comparable entre personas) |
 | Batería | nivel y si está cargando (si el navegador lo informa) |
+| Preparación (covariable) | lo que la persona dice que hizo antes de cargar la IA: reinició el teléfono, cerró las otras apps, apagó el ahorro de batería; y el espacio libre para la app. La app ofrece borrar las IA descargadas que no se usan |
 | Respuestas ilegibles | cuántas cortó la app por texto roto |
 | Búsqueda | milisegundos por pregunta |
 | Acierto@3 | la ficha esperada está entre las 3 primeras |
@@ -119,6 +120,7 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 | --- | --- | --- |
 | 30 nov 2026 | Versión 1 | — |
 | 30 nov 2026 | Versión 1.1, antes del registro: instalación como unidad, primer intento, «interrumpida», prueba estándar, batería, preguntas externas para H4, privacidad de Reddit | Revisión previa ([revision-previa.md](revision-previa.md)) |
+| 30 nov 2026 | Versión 1.2, **después** del registro y **antes** de cualquier dato: se agrega la preparación del teléfono como covariable (no cambia hipótesis, medidas principales ni análisis). Análisis exploratorio agregado: H1 y H2 según la preparación | Reducir el ruido de la memoria ocupada por otras apps |
 
 ## 10. Calendario
 

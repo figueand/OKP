@@ -154,3 +154,9 @@ h2 { font-size: 1.1rem; margin: 28px 0 10px; display: flex; align-items: center;
 .botones-dialogo a.boton-chico { display: inline-flex; align-items: center; text-decoration: none; }
 .botones-dialogo a.boton-principal { display: inline-flex; align-items: center; text-decoration: none; }
 .pie p { margin: 0 0 10px; }
+
+.preparacion { border: 2px solid var(--borde); border-radius: var(--radio); padding: 12px 14px; margin-top: 16px; }
+.preparacion legend { font-weight: 700; padding: 0 6px; }
+.preparacion label { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+.preparacion input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--acento); }
+.nota-chica { font-size: 0.85rem; color: var(--tinta-suave); margin: 4px 0; }

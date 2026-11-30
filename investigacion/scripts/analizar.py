@@ -88,6 +88,13 @@ def telefonos(salida: list[str]):
              for (b, f), g in ia.groupby(["familia_navegador", ia["gpu_f16"].fillna(-1).astype(int).map({1: "sí", 0: "no", -1: "sin WebGPU"})])]
     salida.append("\n" + tabla(pd.DataFrame(filas)))
 
+    if "prep_reinicio" in ia and ia["prep_reinicio"].notna().any():
+        salida.append("\n**Exploratorio (protocolo 1.2): según la preparación del teléfono**\n")
+        filas = [{"Reinició / restarted": {1: "sí", 0: "no"}.get(k, "sin dato"),
+                  "1.er intento / first attempt": wilson((g.primero == "ok").sum(), len(g)),
+                  "tokens/s (estándar)": round(g.std_tokens_s.median(), 1) if g.std_tokens_s.notna().any() else "—"}
+                 for k, g in ia.groupby(ia["prep_reinicio"].fillna(-1))]
+        salida.append(tabla(pd.DataFrame(filas)))
     est = ia[ia.std_tokens_s.notna()]
     salida.append("\n## 3. Velocidad / Speed (H2)\n\n**Prueba estándar** (mismo pedido, 128 tokens): proporción de "
                   "instalaciones que llegan a 3, 5 (criterio) y 10 tokens/s.\n")

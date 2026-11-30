@@ -34,6 +34,15 @@
       <div id="lista-modelos" class="opciones" role="radiogroup" aria-label="Modelo de IA"></div>
 
       <p id="aviso-memoria" class="aviso-pantalla" hidden>La IA usa mucha memoria. Antes de tocar el botón, cerrá las otras apps. Si el teléfono se traba, elegí «Solo búsqueda».</p>
+      <fieldset id="preparacion" class="preparacion" hidden>
+        <legend>Antes de probar la IA (sirve para que el resultado se pueda comparar)</legend>
+        <p class="nota-chica">Una página web no puede liberar la memoria del teléfono: eso lo hacés vos. Lo mejor es reiniciar el teléfono y abrir solo el navegador.</p>
+        <label><input type="checkbox" id="prep-reinicio"> Reinicié el teléfono</label>
+        <label><input type="checkbox" id="prep-apps"> Cerré las otras apps (y las pestañas del navegador)</label>
+        <label><input type="checkbox" id="prep-ahorro"> Apagué el ahorro de batería</label>
+        <p><button id="liberar-espacio" class="boton-chico" type="button">Borrar las IA descargadas que no uso</button></p>
+        <p id="espacio" class="nota-chica" role="status"></p>
+      </fieldset>
       <button id="preparar" class="boton-principal" type="button">Descargar y preparar</button>
       <div id="progreso" class="progreso" hidden aria-live="polite">
         <div class="barra-progreso"><div id="progreso-relleno"></div></div>

@@ -20,6 +20,7 @@ OKP · resultado en mi teléfono / my phone result
 - Respuestas / Answers: 0
 - Búsqueda / Search: 340 ms
 - Batería / Battery: 54 % · cargando / charging
+- Preparación / Prep: reinició / restarted: sí/yes · cerró apps / closed apps: no · ahorro apagado / saver off: sí/yes · libre / free: 3.4 GB
 - Fecha / Date: 2026-12-02
 - Versión / Version: abc1234 · id x9y8z7w6
 - Comentario / Comment: Galaxy A14, se colgó
@@ -35,6 +36,7 @@ def test_lee_un_bloque_con_traba():
     assert f["carga"] == "interrumpida" and f["familia_ia"] == "llama-3.2-1b"
     assert f["intentos"] == 2 and f["primer_resultado"] == "error" and f["pestana_oculta"] == 1
     assert f["std_tokens_s"] is None and f["bateria_pct"] == 54 and f["cargando"] == 1
+    assert f["prep_reinicio"] == 1 and f["prep_apps"] == 0 and f["prep_ahorro"] == 1 and f["libre_gb"] == 3.4
     assert f["modo"] == "busqueda" and f["busqueda_ms"] == 340
     assert f["id_prueba"] == "x9y8z7w6" and f["version_app"] == "abc1234"
     assert f["comentario"] == "Galaxy A14, se colgó"

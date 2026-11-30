@@ -45,6 +45,16 @@ export function nombreDe(id) {
   return id;
 }
 
+/** Borra de la memoria del navegador todas las IA descargadas menos `excepto`. Devuelve cuántas borró. */
+export async function borrarOtras(excepto) {
+  let n = 0;
+  const ids = OPCIONES.flatMap((o) => [o.f16.id, o.f32.id, ...(o.antiguos || [])]).filter((id) => id !== excepto);
+  for (const id of ids) {
+    try { if (await hasModelInCache(id)) { await deleteModelAllInfoInCache(id); n++; } } catch { /* sigue */ }
+  }
+  return n;
+}
+
 export async function enCache(id) {
   try { return await hasModelInCache(id); } catch { return false; }
 }

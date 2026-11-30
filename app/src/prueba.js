@@ -107,6 +107,12 @@ export function respuesta(uso, roto) {
   }].slice(-20);
   guardar(r);
 }
+/** Cómo preparó la persona el teléfono antes de cargar la IA (covariable, protocolo 1.2). */
+export function preparacion(p) {
+  r.preparacion = p;
+  guardar(r);
+}
+
 /** Resultado de la prueba estándar de velocidad (mismo pedido y 128 tokens en todos los teléfonos). */
 export function estandar(uso) {
   if (!r.ia) return;
@@ -149,6 +155,7 @@ export async function informe() {
     `- Respuestas / Answers: ${rs.length}${rs.length ? ` · tokens/s: ${mediana(rs.map((x) => x.tps)) ?? '-'} · 1.ª palabra / first token: ${mediana(rs.map((x) => x.ttft)) ?? '-'} s · ilegibles / garbled: ${rs.filter((x) => x.roto).length}` : ''}`,
     `- Búsqueda / Search: ${r.busquedas?.length ? `${mediana(r.busquedas)} ms` : '-'}`,
     `- Batería / Battery: ${e.bateria || '-'}`,
+    `- Preparación / Prep: ${r.preparacion ? `reinició / restarted: ${r.preparacion.reinicio ? 'sí/yes' : 'no'} · cerró apps / closed apps: ${r.preparacion.apps ? 'sí/yes' : 'no'} · ahorro apagado / saver off: ${r.preparacion.ahorro ? 'sí/yes' : 'no'} · libre / free: ${r.preparacion.libre_gb ?? '-'} GB` : '-'}`,
     `- Fecha / Date: ${new Date().toISOString().slice(0, 10)}`,
     `- Versión / Version: ${VERSION} · id ${r.id}`,
     '- Comentario / Comment: ',
