@@ -3,7 +3,7 @@
 ¿Puede una IA con fuentes funcionar sin internet en un teléfono común? Estudio abierto y prospectivo.
 Can source-grounded AI run offline on an ordinary phone? An open, prospective study.
 
-- [Protocolo (español)](protocolo.md) · [Protocol (English)](protocol.en.md)
+- [Protocolo (español)](protocolo.md) · [Protocol (English)](protocol.en.md) · prerregistro / preregistration: https://osf.io/5rncj
 - [Diccionario de datos / Data dictionary](datos/diccionario.md)
 - [Resultados / Results](resultados/informe.md) (se genera solo / generated)
 

@@ -14,3 +14,4 @@ Ruta elegida (30 nov 2026), de lo gratis a lo formal:
 Archivos: `borrador-en.md` (artículo en inglés) · `../adaptar.md` (cómo lo usa otro proyecto).
 
 Hecho: Zenodo (30 nov 2026) → DOI de todas las versiones 10.5281/zenodo.24690527 (v0.2.1: 10.5281/zenodo.24690528).
+Hecho: OSF (30 nov 2026) → prerregistro https://osf.io/5rncj (aprobación automática en 48 h; después da DOI).
