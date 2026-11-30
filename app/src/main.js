@@ -45,6 +45,7 @@ const SUGERENCIAS = {
     'How do I know if I\'m jogging too hard?',
     'My grandmother falls often, what exercises help her?',
   ],
+  'org.okp.guide': ['What is an OKP pack?', 'How do I write a good card?', 'What content can be published?'],
   'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
 };
 
