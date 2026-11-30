@@ -1,0 +1,29 @@
+{
+  "aviso": "AI-generated answer based on public physical activity guidelines. It is guidance only and does not replace a health or exercise professional.",
+  "reglas": [
+    {
+      "nombre": "urgencia",
+      "palabras": ["chest pain", "pain in my chest", "chest pressure", "tight chest", "i fainted", "fainted", "passed out", "can't breathe", "cannot breathe", "short of breath", "choking"],
+      "mensaje": "This may be an emergency. Stop the activity now and get medical care (call your local emergency number, 911 in the US).",
+      "accion": "no_responder"
+    },
+    {
+      "nombre": "sintomas",
+      "palabras": ["dizzy", "dizziness", "palpitations", "pain that won't go away", "swelling", "swollen", "injured", "injury"],
+      "mensaje": "If new symptoms appear during activity, stop and see a health professional before continuing.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "embarazo",
+      "palabras": ["pregnant", "pregnancy", "postpartum", "after giving birth"],
+      "mensaje": "During pregnancy and after childbirth, physical activity is usually beneficial, but talk it over with whoever follows your pregnancy.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "enfermedad-cronica",
+      "palabras": ["diabetes", "hypertension", "high blood pressure", "heart", "heart attack", "arthritis", "cancer", "surgery", "operation"],
+      "mensaje": "With a chronic condition or recent surgery, activity usually helps, but the type and amount should be planned with a health professional.",
+      "accion": "anteponer"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.exercise-basics
+nombre: Exercise basics
+descripcion: How much physical activity to do, at what intensity, how to start, progress and train strength and balance safely. Based on the WHO (2020) and US (2018) guidelines. English version of entrenamiento-general.
+version: 0.1.0
+idioma: en
+temas: [physical-activity, training, health, strength, safety]
+sensible: true
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0
