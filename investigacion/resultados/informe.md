@@ -2,7 +2,7 @@
 
 Generado por `scripts/analizar.py`. No editar a mano / generated, do not edit.
 
-_Resultados del autor (no se suman, protocolo sección 6): 1._
+_Resultados del autor (no se suman, protocolo sección 6): 2._
 
 ## 1. Muestra / Sample
 
@@ -67,6 +67,8 @@ _Sin datos todavía / No data yet._
 | agua-y-emergencias    |     0.84 | 96% (80%–99%), n=24 | 100% (65%–100%), n=7                     |
 | entrenamiento-general |     0.82 | 96% (80%–99%), n=24 | 100% (65%–100%), n=7                     |
 | montana-y-senderismo  |     0.82 | 92% (74%–98%), n=24 | 71% (36%–92%), n=7                       |
+| mountain-and-hiking   |     0.82 | 92% (74%–98%), n=24 | 43% (16%–75%), n=7                       |
+| water-and-emergencies |     0.83 | 96% (80%–99%), n=24 | 100% (65%–100%), n=7                     |
 
 
 ![Similitud por paquete](busqueda.png)

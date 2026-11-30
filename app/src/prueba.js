@@ -103,11 +103,18 @@ export function respuesta(uso, roto, nego = false) {
   r.respuestas = [...(r.respuestas || []), {
     tps: uso?.decode_tokens_per_s ? +uso.decode_tokens_per_s.toFixed(1) : null,
     ttft: uso?.time_to_first_token_s ? +uso.time_to_first_token_s.toFixed(1) : null,
+    prefill: uso?.prefill_tokens_per_s ? +uso.prefill_tokens_per_s.toFixed(1) : null,
     roto: !!roto,
     nego: !!nego,
   }].slice(-20);
   guardar(r);
 }
+/** Velocidad de lectura del pedido (tokens/s) medida en este teléfono con esta IA, o null si todavía no se midió. */
+export function lectura() {
+  const v = [...(r.respuestas || []).map((x) => x.prefill), r.estandar?.prefill].filter((x) => typeof x === 'number' && x > 0);
+  return v.length ? mediana(v) : null;
+}
+
 /** Cómo preparó la persona el teléfono antes de cargar la IA (covariable, protocolo 1.2). */
 export function preparacion(p) {
   r.preparacion = p;
