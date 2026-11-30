@@ -1,0 +1,12 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.water-and-emergencies
+nombre: Safe water and emergencies
+descripcion: How to make water safe and store it, what to keep in an emergency kit and how to prevent carbon monoxide poisoning. For rural homes, places without services and anyone preparing for outages or disasters. Based on public CDC and FEMA (US) guidance. English version of agua-y-emergencias.
+version: 0.1.0
+idioma: en
+temas: [water, emergencies, preparedness, rural, carbon-monoxide]
+sensible: true
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0
+umbral: 0.83

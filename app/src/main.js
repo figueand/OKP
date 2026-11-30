@@ -2,7 +2,7 @@ import { Paquete, evaluarSeguridad, textoRoto } from './okp.js';
 import * as embeddings from './embeddings.js';
 import * as llm from './llm.js';
 import * as prueba from './prueba.js';
-import { t, aplicar as aplicarIdioma, cambiar as cambiarIdioma } from './idioma.js';
+import { t, idioma, aplicar as aplicarIdioma, cambiar as cambiarIdioma } from './idioma.js';
 
 const $ = (id) => document.getElementById(id);
 const CONFIG = 'okp-config';
@@ -27,14 +27,28 @@ const SUGERENCIAS = {
     '¿Cómo caliento a alguien con hipotermia?',
     '¿Cómo distingo un golpe de calor?',
   ],
+  'org.okp.water-and-emergencies': [
+    'How many drops of bleach per liter of water?',
+    'How many minutes do I need to boil water?',
+    'What should I put in an emergency go-bag?',
+    'How far from the house should the generator be?',
+  ],
   'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
 };
 
-const INSTRUCCIONES_BASE = `Reglas para responder:
+// Reglas para la IA, en el idioma del paquete (no en el de la interfaz).
+const INSTRUCCIONES_BASE = {
+  es: `Reglas para responder:
 - Usá solo la información de las fichas. No agregues datos que no estén en ellas.
 - Después de cada dato, citá el identificador de la ficha entre corchetes, por ejemplo [eg-fuerza-series-001].
 - Respondé en 3 a 6 oraciones, claras y simples, en español.
-- Si las fichas no responden la pregunta, decí: "No tengo información sobre eso en este paquete."`;
+- Si las fichas no responden la pregunta, decí: "No tengo información sobre eso en este paquete."`,
+  en: `Rules for answering:
+- Use only the information in the cards. Do not add facts that are not in them.
+- After each fact, cite the card identifier in square brackets, for example [we-water-boil-001].
+- Answer in 3 to 6 clear, simple sentences, in English.
+- If the cards do not answer the question, say: "I have no information about that in this pack."`,
+};
 
 const estado = { paquete: null, buscar: null, modelo: null, indice: [], elegido: null, archivoPropio: null };
 
@@ -83,12 +97,14 @@ async function armarPreparar() {
   }
   const lista = $('lista-paquetes');
   lista.replaceChildren();
-  // Por defecto, el paquete con más fichas (el de ejemplo queda para probar).
-  const porDefecto = [...estado.indice].sort((a, b) => b.fichas - a.fichas)[0]?.archivo;
-  estado.indice.forEach((p) => {
+  // Primero los paquetes en el idioma de la interfaz; por defecto, el que tiene más fichas en ese idioma.
+  const deIdioma = (p) => (p.idioma === idioma ? 0 : 1);
+  const ordenados = [...estado.indice].sort((a, b) => deIdioma(a) - deIdioma(b) || b.fichas - a.fichas);
+  const porDefecto = ordenados[0]?.archivo;
+  ordenados.forEach((p) => {
     const etiqueta = p.sensible && p.fichas_revisadas < p.fichas ? `<span class="etiqueta">${t('etiqueta-borrador')}</span>` : '';
     lista.append(opcion('paquete', p.archivo, p.nombre,
-      `${p.descripcion} · ${p.fichas} ${t('fichas')} · ${mb(p.bytes)}`,
+      `${p.descripcion} · ${p.fichas} ${t('fichas')} · ${mb(p.bytes)} · ${t('idioma-' + p.idioma)}`,
       { marcado: (config?.paquete ?? porDefecto) === p.archivo, etiqueta }));
   });
   if (!estado.indice.length) lista.innerHTML = `<p class="nota">${t('sin-indice')}</p>`;
@@ -342,7 +358,8 @@ async function buscarEnOtros(pregunta, vector) {
   }
   let mejor = null;
   for (const info of estado.indice) {
-    if (info.archivo === estado.archivo) continue;
+    // Solo paquetes del mismo idioma: no se muestran fichas en otro idioma como respuesta.
+    if (info.archivo === estado.archivo || (info.idioma && info.idioma !== estado.paquete.manifiesto.idioma)) continue;
     try {
       if (!otrosAbiertos.has(info.archivo)) otrosAbiertos.set(info.archivo, await Paquete.abrir(await bytesDelPaquete(info.archivo)));
       const otro = otrosAbiertos.get(info.archivo);
@@ -427,7 +444,7 @@ async function preguntar(pregunta) {
       caja.innerHTML = `${avisos}${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
-    const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();
+    const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE[p.manifiesto.idioma] || INSTRUCCIONES_BASE.es}`.trim();
     const texto = caja.querySelector('.texto');
     let roto = false;
     prueba.respondiendo();
@@ -441,7 +458,7 @@ async function preguntar(pregunta) {
     });
     // Si la IA dice que no tiene información pero la búsqueda sí encontró fichas, no se le cree: se muestra la ficha.
     // Las IA chicas (1B) a veces copian esa frase de las instrucciones aunque la ficha esté en el pedido.
-    const nego = !roto && hallazgos.length > 0 && /no tengo informaci[oó]n/i.test(texto.textContent || '');
+    const nego = !roto && hallazgos.length > 0 && /no tengo informaci[oó]n|have no information|no information about/i.test(texto.textContent || '');
     prueba.respuesta(uso, roto, nego);
     if (nego) {
       caja.innerHTML = `${avisos}<p class="error">${t('nego')}</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;

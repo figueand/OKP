@@ -1,0 +1,31 @@
+{"pregunta": "Our neighborhood flooded, can I drink tap water?", "esperadas": ["we-water-when-001"]}
+{"pregunta": "How many minutes do I need to boil water?", "esperadas": ["we-water-boil-001"]}
+{"pregunta": "I live at 8,000 feet, does the boiling time change?", "esperadas": ["we-water-boil-001"]}
+{"pregunta": "Boiled water tastes bad, what can I do?", "esperadas": ["we-water-boil-001"]}
+{"pregunta": "How many drops of bleach per liter of water?", "esperadas": ["we-water-bleach-dose-001", "we-water-bleach-001"]}
+{"pregunta": "How long do I wait after adding chlorine to water?", "esperadas": ["we-water-bleach-001", "we-water-bleach-dose-001"]}
+{"pregunta": "Can I use scented bleach to make water safe?", "esperadas": ["we-water-bleach-001"]}
+{"pregunta": "Do iodine tablets kill all parasites?", "esperadas": ["we-water-tablets-001"]}
+{"pregunta": "Does a portable filter make water ready to drink?", "esperadas": ["we-water-filter-001"]}
+{"pregunta": "Can I disinfect water by leaving bottles in the sun?", "esperadas": ["we-water-sun-uv-001"]}
+{"pregunta": "How do I distill water at home?", "esperadas": ["we-water-distill-001"]}
+{"pregunta": "Our well got diesel in it, is it safe to drink if I boil it?", "esperadas": ["we-water-chemicals-001"]}
+{"pregunta": "How much water should I store per person for an emergency?", "esperadas": ["we-store-amount-001"]}
+{"pregunta": "How often should I replace water stored in jugs?", "esperadas": ["we-store-containers-001"]}
+{"pregunta": "Should I ration water during an emergency?", "esperadas": ["we-store-use-001"]}
+{"pregunta": "What should I put in an emergency go-bag?", "esperadas": ["we-kit-basic-001", "we-kit-extra-001"]}
+{"pregunta": "What do I pack in the kit if I have a baby and a dog?", "esperadas": ["we-kit-extra-001"]}
+{"pregunta": "How often should I check my emergency kit?", "esperadas": ["we-kit-maintain-001"]}
+{"pregunta": "What are the symptoms of carbon monoxide poisoning?", "esperadas": ["we-co-symptoms-001"]}
+{"pregunta": "Can I run the generator in the garage with the door open?", "esperadas": ["we-co-generator-001", "we-co-car-001"]}
+{"pregunta": "How far from the house should the generator be?", "esperadas": ["we-co-generator-001"]}
+{"pregunta": "Is it dangerous to heat the house with the gas oven?", "esperadas": ["we-co-home-001"]}
+{"pregunta": "Where should I put the carbon monoxide detector?", "esperadas": ["we-co-home-001"]}
+{"pregunta": "Can I leave the car running in the garage to warm it up?", "esperadas": ["we-co-car-001"]}
+{"pregunta": "How do I plant a lettuce garden?", "esperadas": []}
+{"pregunta": "How many minutes of exercise per week does the WHO recommend?", "esperadas": []}
+{"pregunta": "How do I pitch a tent in the mountains?", "esperadas": []}
+{"pregunta": "How do I file my taxes as a freelancer?", "esperadas": []}
+{"pregunta": "Who won the 1986 World Cup?", "esperadas": []}
+{"pregunta": "How do I set up wifi on my phone?", "esperadas": []}
+{"pregunta": "How do I bake homemade bread?", "esperadas": []}
