@@ -132,12 +132,14 @@ def desde_github() -> list[dict]:
         for t, quien in textos:
             filas += [analizar_bloque(b, "github", f"#{issue['number']}", quien) for b in bloques(t)]
     consulta = ('query($c:String){repository(owner:"figueand",name:"OKP"){discussions(first:50){nodes{number '
-                'comments(first:100,after:$c){nodes{body author{login}}}}}}}')
+                'comments(first:100,after:$c){nodes{body author{login} replies(first:50){nodes{body author{login}}}}}}}}}')
     salida = subprocess.run(["gh", "api", "graphql", "-f", f"query={consulta}"], capture_output=True, text=True, check=True).stdout
     for d in json.loads(salida)["data"]["repository"]["discussions"]["nodes"]:
+        # Comentarios y también las respuestas dentro de cada comentario (la gente pega ahí su resultado).
         for c in d["comments"]["nodes"]:
-            filas += [analizar_bloque(b, "github-discusion", f"D{d['number']}", (c.get("author") or {}).get("login", ""))
-                      for b in bloques(c["body"])]
+            for m in [c] + c.get("replies", {}).get("nodes", []):
+                filas += [analizar_bloque(b, "github-discusion", f"D{d['number']}", (m.get("author") or {}).get("login", ""))
+                          for b in bloques(m["body"])]
     return filas
 
 

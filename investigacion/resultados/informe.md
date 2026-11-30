@@ -2,7 +2,7 @@
 
 Generado por `scripts/analizar.py`. No editar a mano / generated, do not edit.
 
-_Resultados del autor (no se suman, protocolo sección 6): 2._
+_Resultados del autor (no se suman, protocolo sección 6): 4._
 
 ## 1. Muestra / Sample
 
