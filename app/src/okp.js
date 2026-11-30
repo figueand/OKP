@@ -105,7 +105,12 @@ export class Paquete {
    * Búsqueda híbrida de la sección 8. `vectorPregunta` es el embedding normalizado de "query: " + pregunta.
    * Devuelve [] si la mejor similitud no alcanza el umbral (no hay información).
    */
-  buscar(pregunta, vectorPregunta, { k = 3, umbral = UMBRALES[this.modelo] ?? 0 } = {}) {
+  /** Umbral del paquete (calibrado con sus preguntas de prueba) o, si no trae, el de la norma para el modelo. */
+  get umbral() {
+    return this.manifiesto.embeddings?.umbral ?? UMBRALES[this.modelo] ?? 0;
+  }
+
+  buscar(pregunta, vectorPregunta, { k = 3, umbral = this.umbral } = {}) {
     const rango = new Map();
     const q = consultaFts(pregunta);
     if (q) {

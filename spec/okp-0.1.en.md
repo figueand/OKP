@@ -184,7 +184,9 @@ The reference retrieval is in [`herramientas/okp/busqueda.py`](../herramientas/o
 4. If the best similarity does not reach the threshold, the app MUST say it has no information, without
    calling the model. With `multilingual-e5-small` the threshold SHOULD be **0.82** (calibrated with on-topic
    and off-topic questions: on-topic 0.82–0.90, off-topic 0.74–0.82). An app MAY adjust it if it documents
-   the value.
+   the value. A pack MAY carry its own threshold in the manifest's `embeddings.umbral` (`umbral:` in the
+   source `paquete.yaml`), calibrated with its `preguntas.jsonl` (`okp evaluar --calibrar`); if present, apps
+   MUST use it.
 5. The app SHOULD pass 2 or 3 cards to the model.
 
 Prompt template:

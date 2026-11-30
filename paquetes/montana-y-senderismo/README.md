@@ -30,7 +30,7 @@ los de Argentina.
 - Silencio correcto: **71 %** (5 de 7). Contesta de más ante "¿Qué remedio tomo para la presión alta?" (0,852) y una pregunta sobre sentadillas (0,832).
 - Fallan: "¿Es mejor linterna de mano o frontal?" (0,817, debajo del umbral) y "¿Le puedo dar un trago de whisky para que entre en calor?" (trae la ficha de señales de hipotermia, no la de qué hacer).
 
-**Problema abierto:** con este paquete, el umbral único de 0,82 no separa bien. Hay preguntas del tema por
+**Problema abierto:** con este paquete ningún umbral separa bien (28 de 31 con 0,82, 0,83 o 0,84), así que no trae umbral propio. Hay preguntas del tema por
 debajo (0,81) y preguntas ajenas por encima (hasta 0,85). Ver la pregunta abierta sobre el umbral en el
 [RFC 0002](../../docs/rfc/0002-protocolo-rag.md).
 

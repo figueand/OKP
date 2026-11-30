@@ -184,6 +184,9 @@ La búsqueda de referencia está en [`herramientas/okp/busqueda.py`](../herramie
 4. Si la mejor similitud no supera el umbral, la app DEBE responder que no tiene información, sin llamar al modelo.
    Con `multilingual-e5-small` el umbral DEBERÍA ser **0,82** (calibrado con preguntas dentro y fuera del tema:
    las del tema dan 0,82 a 0,90 y las ajenas 0,74 a 0,82). Una app PUEDE ajustarlo si documenta el valor.
+   Un paquete PUEDE traer su propio umbral en `embeddings.umbral` del manifiesto (en el paquete fuente,
+   `umbral:` en `paquete.yaml`), calibrado con su `preguntas.jsonl` (`okp evaluar --calibrar`); si lo trae, la
+   app DEBE usarlo.
 5. La app DEBERÍA pasar al modelo 2 o 3 fichas.
 
 Plantilla del pedido al modelo:

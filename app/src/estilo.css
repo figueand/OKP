@@ -136,3 +136,5 @@ h2 { font-size: 1.1rem; margin: 28px 0 10px; display: flex; align-items: center;
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.texto.pasos { margin-top: 8px; }
