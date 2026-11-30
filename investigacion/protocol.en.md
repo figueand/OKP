@@ -2,6 +2,8 @@
 
 Version 1.1 · November 30, 2026 · [Español](protocolo.md)
 
+**Preregistered on OSF:** https://osf.io/5rncj (Nov 30, 2026, release v0.3.0)
+
 Written **before** data collection so the analysis is not shaped by the results. Later changes are logged in
 section 9 with their date. The Spanish version is the reference.
 

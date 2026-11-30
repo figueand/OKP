@@ -2,6 +2,8 @@
 
 Versión 1.1 · 30 de noviembre de 2026 · [English](protocol.en.md)
 
+**Prerregistrado en OSF:** https://osf.io/5rncj (30 nov 2026, release v0.3.0)
+
 Este protocolo se escribe **antes** de juntar los datos, para que el análisis no se acomode a los resultados.
 Cualquier cambio posterior se anota en la sección 9 con su fecha.
 
