@@ -1,0 +1,11 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.mountain-and-hiking
+nombre: Safe hiking and mountains
+descripcion: How to plan an outing, what to carry (the ten essentials), what to do in thunderstorms and how to recognize and treat hypothermia, frostbite and heat stroke. For hikers, climbers and people who work in remote places. Based on public guidance from the US National Park Service, National Weather Service and CDC. English version of montana-y-senderismo.
+version: 0.1.0
+idioma: en
+temas: [mountains, hiking, safety, lightning, hypothermia, heat-stroke, remote-areas]
+sensible: true
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0

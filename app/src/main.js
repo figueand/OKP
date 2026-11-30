@@ -33,6 +33,12 @@ const SUGERENCIAS = {
     'What should I put in an emergency go-bag?',
     'How far from the house should the generator be?',
   ],
+  'org.okp.mountain-and-hiking': [
+    'It started thundering and I\'m on the mountain, what do I do?',
+    'What should I carry in my backpack for a day hike?',
+    'How do I warm up someone with hypothermia?',
+    'How can I tell if it\'s heat stroke?',
+  ],
   'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
 };
 

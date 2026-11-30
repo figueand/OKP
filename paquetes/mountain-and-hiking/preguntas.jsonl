@@ -1,0 +1,31 @@
+{"pregunta": "Who should I tell before going to the mountains, and what should I tell them?", "esperadas": ["mh-plan-notice-001"]}
+{"pregunta": "At what altitude can I get altitude sickness?", "esperadas": ["mh-plan-limits-001"]}
+{"pregunta": "Can I rely on my phone to call for help on the mountain?", "esperadas": ["mh-plan-weather-001"]}
+{"pregunta": "How long does going up take compared with going down?", "esperadas": ["mh-plan-time-001"]}
+{"pregunta": "When should I turn around and head back?", "esperadas": ["mh-plan-time-001"]}
+{"pregunta": "What should I carry in my backpack for a day hike?", "esperadas": ["mh-gear-ten-001", "mh-gear-ten-002"]}
+{"pregunta": "Is a handheld flashlight or a headlamp better?", "esperadas": ["mh-gear-ten-001"]}
+{"pregunta": "How much extra food should I bring in case I have to spend the night out?", "esperadas": ["mh-gear-ten-002"]}
+{"pregunta": "Can I do the trail in sneakers or sandals?", "esperadas": ["mh-gear-footwear-001"]}
+{"pregunta": "How do I know if I'm hiking too fast?", "esperadas": ["mh-trail-pace-001"]}
+{"pregunta": "The stream is running high, should I cross it?", "esperadas": ["mh-trail-rivers-001"]}
+{"pregunta": "It started thundering and I'm on the mountain, what do I do?", "esperadas": ["mh-lightning-no-shelter-001", "mh-lightning-shelter-001"]}
+{"pregunta": "Does my tent protect me from lightning?", "esperadas": ["mh-lightning-shelter-001", "mh-lightning-no-shelter-001"]}
+{"pregunta": "How long should I wait after the last thunder before going back out?", "esperadas": ["mh-lightning-shelter-001"]}
+{"pregunta": "If we're a group and there's a thunderstorm, should we stay together?", "esperadas": ["mh-lightning-no-shelter-001"]}
+{"pregunta": "My partner is shivering hard and clumsy after getting wet, what's happening?", "esperadas": ["mh-cold-hypothermia-001", "mh-cold-hypothermia-treat-001"]}
+{"pregunta": "How do I warm up someone with hypothermia?", "esperadas": ["mh-cold-hypothermia-treat-001"]}
+{"pregunta": "Can I give them a sip of whiskey to warm them up?", "esperadas": ["mh-cold-hypothermia-treat-001"]}
+{"pregunta": "My fingers are white and hard from the cold, should I rub them?", "esperadas": ["mh-cold-frostbite-001"]}
+{"pregunta": "How should I dress for hiking in the cold?", "esperadas": ["mh-cold-clothing-001"]}
+{"pregunta": "How can I tell if it's heat stroke?", "esperadas": ["mh-heat-stroke-001", "mh-heat-exhaustion-001"]}
+{"pregunta": "My friend is sweating a lot, feels sick and has a headache from the sun, what do I do?", "esperadas": ["mh-heat-exhaustion-001"]}
+{"pregunta": "I get leg cramps in the heat, should I take salt tablets?", "esperadas": ["mh-heat-cramps-001"]}
+{"pregunta": "What do I do if the tide traps me on the coast?", "esperadas": ["mh-trail-rivers-001"]}
+{"pregunta": "How do I treat stream water with bleach?", "esperadas": []}
+{"pregunta": "How do I write a resume?", "esperadas": []}
+{"pregunta": "What medicine should I take for high blood pressure?", "esperadas": []}
+{"pregunta": "How do I cook a lentil stew?", "esperadas": []}
+{"pregunta": "How many sets of squats should I do to strengthen my legs?", "esperadas": []}
+{"pregunta": "How do I change the oil in my car?", "esperadas": []}
+{"pregunta": "What is the highest mountain in Europe?", "esperadas": []}

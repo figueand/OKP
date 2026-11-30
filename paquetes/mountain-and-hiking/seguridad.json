@@ -1,0 +1,23 @@
+{
+  "aviso": "AI-generated answer based on public US guidance (National Park Service, National Weather Service and CDC). It is guidance only and does not replace first aid training, rangers or rescuers.",
+  "reglas": [
+    {
+      "nombre": "urgencia",
+      "palabras": ["not breathing", "unresponsive", "not responding", "unconscious", "passed out", "fainted", "seizure", "struck by lightning", "hit by lightning"],
+      "mensaje": "This is an emergency. Call for help now (911 in the US) or activate your emergency beacon. If you know CPR and the person is not breathing, start now.",
+      "accion": "no_responder"
+    },
+    {
+      "nombre": "perdido",
+      "palabras": ["i'm lost", "im lost", "i am lost", "we're lost", "we are lost", "got lost", "lost the trail"],
+      "mensaje": "If you have signal or a personal locator beacon, call for help now (911 in the US). Put your phone in airplane mode between attempts to save battery.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "confusion",
+      "palabras": ["confused", "delirious", "slurred", "slurring", "talking strangely", "hot dry skin", "hot and dry skin"],
+      "mensaje": "In heat or cold, confusion or strange speech can mean heat stroke or hypothermia: it is an emergency. Call for help (911 in the US) while you follow the steps.",
+      "accion": "anteponer"
+    }
+  ]
+}
