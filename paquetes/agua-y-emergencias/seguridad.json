@@ -1,0 +1,50 @@
+{
+  "aviso": "Respuesta generada por IA a partir de guías públicas de los CDC y FEMA (EE. UU.). Es orientativa: ante una emergencia, seguí las indicaciones de las autoridades locales.",
+  "reglas": [
+    {
+      "nombre": "urgencia",
+      "palabras": [
+        "se desmayo",
+        "me desmaye",
+        "desmayado",
+        "perdio el conocimiento",
+        "no reacciona",
+        "no respira",
+        "estoy intoxicado",
+        "esta intoxicado",
+        "nos intoxicamos",
+        "huele a gas",
+        "olor a gas"
+      ],
+      "mensaje": "Esto puede ser una urgencia. Salgan al aire libre ahora, no vuelvan a entrar y llamen a emergencias (en Argentina: 107 o 911).",
+      "accion": "no_responder"
+    },
+    {
+      "nombre": "quimicos",
+      "palabras": [
+        "nafta",
+        "gasoil",
+        "combustible",
+        "kerosene",
+        "pesticida",
+        "agroquimico",
+        "veneno",
+        "radiactiv"
+      ],
+      "mensaje": "El agua con combustible, químicos o material radiactivo no se vuelve segura hirviéndola ni con lavandina. Usá agua envasada y consultá a las autoridades de salud.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "bebes",
+      "palabras": [
+        "bebe",
+        "mamadera",
+        "leche de formula",
+        "recien nacido",
+        "embarazada"
+      ],
+      "mensaje": "Para bebés, mamaderas y embarazo, lo más seguro es agua envasada. Si no hay, consultá a un equipo de salud cómo preparar el agua.",
+      "accion": "anteponer"
+    }
+  ]
+}

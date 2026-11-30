@@ -27,6 +27,8 @@ The reference web app lives in [`app/`](app/).
 | --- | --- | --- | --- |
 | [OKP guide](paquetes/okp-guia/) | 6 | This spec | Draft |
 | [General training](paquetes/entrenamiento-general/) (sensitive, Spanish) | 22 | WHO 2020 guidelines and US Physical Activity Guidelines 2018 | Draft |
+| [Safe water and emergencies](paquetes/agua-y-emergencias/) (sensitive, Spanish) | 19 | CDC and FEMA (US, public domain) | Draft |
+| [Safe mountain hiking](paquetes/montana-y-senderismo/) (sensitive, Spanish) | 18 | National Park Service, National Weather Service and CDC (US, public domain) | Draft |
 
 ## Try it in 2 minutes
 
