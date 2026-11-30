@@ -1,0 +1,15 @@
+{"pregunta": "What is an OKP pack?", "esperadas": ["guide-what-is-okp-001"]}
+{"pregunta": "How long can a card be?", "esperadas": ["guide-what-is-okp-001", "guide-good-card-001"]}
+{"pregunta": "How do I write a good card?", "esperadas": ["guide-good-card-001"]}
+{"pregunta": "How does the app find the right cards?", "esperadas": ["guide-hybrid-search-001"]}
+{"pregunta": "What is RRF and what k does it use?", "esperadas": ["guide-hybrid-search-001"]}
+{"pregunta": "What trust levels can a pack have?", "esperadas": ["guide-trust-levels-001"]}
+{"pregunta": "What happens to the signature if the pack changes?", "esperadas": ["guide-trust-levels-001"]}
+{"pregunta": "When is a pack considered sensitive?", "esperadas": ["guide-sensitive-001"]}
+{"pregunta": "What goes in seguridad.json?", "esperadas": ["guide-sensitive-001"]}
+{"pregunta": "Can I publish a pack made from a copyrighted book?", "esperadas": ["guide-content-licence-001"]}
+{"pregunta": "Which licence is recommended for pack content?", "esperadas": ["guide-content-licence-001"]}
+{"pregunta": "How do I bake homemade bread?", "esperadas": []}
+{"pregunta": "Who won the 1986 World Cup?", "esperadas": []}
+{"pregunta": "How many drops of bleach per liter of water?", "esperadas": []}
+{"pregunta": "How do I change the oil in my car?", "esperadas": []}
