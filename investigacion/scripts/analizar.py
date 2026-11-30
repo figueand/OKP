@@ -46,18 +46,24 @@ def telefonos(salida: list[str]):
     if not ruta.exists():
         salida.append("## Teléfonos / Phones\n\n_Sin datos: correr scripts/importar.py._\n")
         return
-    d = pd.read_csv(ruta)
+    d = pd.read_csv(ruta, dtype={'telefono': str, 'id_prueba': str, 'comentario': str, 'primer_resultado': str})
     d["id_prueba"] = d["id_prueba"].fillna(d["ref"])
     d = d.sort_values("fecha")
-    # Unidad de análisis: el teléfono (id_prueba). Para cada teléfono y cada IA, vale el último intento.
-    ia = d[d["familia_ia"] != "ninguna"].groupby(["id_prueba", "familia_ia"], as_index=False).last()
+    # Unidad de análisis: la instalación (teléfono + navegador, id_prueba). Por instalación y modelo, vale el último
+    # envío, que trae el resultado del primer intento (principal) y el del último (secundario).
+    for col in ("primer_resultado", "pestana_oculta", "std_tokens_s", "std_ttft_s"):
+        if col not in d:
+            d[col] = None
+    ia = d[d["familia_ia"] != "ninguna"].groupby(["id_prueba", "modelo_ia"], as_index=False).last()
     ia = ia[ia["carga"] != "sin_dato"]
+    ia["primero"] = ia["primer_resultado"].where(ia["primer_resultado"].notna() & (ia["primer_resultado"] != "sin_dato"), ia["carga"])
     tel = d.groupby("id_prueba", as_index=False).last()
     tel["memoria"] = tel["memoria_gb"].map(grupo_memoria)
     ia["memoria"] = ia["memoria_gb"].map(grupo_memoria)
 
     salida.append("## 1. Muestra / Sample\n")
-    salida.append(f"Teléfonos distintos / distinct phones: **{tel['id_prueba'].nunique()}** · "
+    salida.append(f"Instalaciones (teléfono + navegador) / installations: **{tel['id_prueba'].nunique()}** · "
+                  f"modelos de teléfono conocidos / known phone models: **{tel['telefono'].dropna().str.lower().nunique()}** · "
                   f"con algún intento de IA / with an AI attempt: **{ia['id_prueba'].nunique()}** · "
                   f"envíos / submissions: {len(d)}\n")
     for col, nombre in [("sistema", "Sistema / OS"), ("familia_navegador", "Navegador / Browser"), ("memoria", "Memoria / RAM")]:
@@ -65,19 +71,35 @@ def telefonos(salida: list[str]):
         salida.append(f"\n**{nombre}**\n\n" + tabla(t.value_counts().rename_axis(nombre).reset_index(name="n")))
 
     salida.append("\n## 2. ¿Arranca la IA? / Does the AI load? (H1)\n")
-    salida.append("Proporción de teléfonos en que la IA cargó bien, con intervalo de Wilson al 95 %. «Traba» = la app se "
-                  "cerró durante la carga o la respuesta.\n")
+    salida.append("Proporción de instalaciones en que la IA cargó bien **en el primer intento** (principal) y en el último "
+                  "(secundario), con intervalo de Wilson al 95 %. «Interrumpida» = la app se cerró durante la carga o la "
+                  "respuesta. Sensibilidad: sin las interrumpidas con la pestaña oculta. Las fallas son un mínimo: quien "
+                  "tuvo problemas puede no haber reportado.\n")
     filas = []
     for (fam, mem), g in ia.groupby(["familia_ia", "memoria"]):
-        filas.append({"IA": fam, "Memoria": mem, "Cargó bien / loaded": wilson((g.carga == "ok").sum(), len(g)),
-                      "Error": (g.carga == "error").sum(), "Traba / froze": (g.carga == "traba").sum()})
+        sens = g[~((g.carga == "interrumpida") & (g.pestana_oculta == 1))]
+        filas.append({"IA": fam, "Memoria": mem,
+                      "1.er intento / first attempt": wilson((g.primero == "ok").sum(), len(g)),
+                      "Último / last": wilson((g.carga == "ok").sum(), len(g)),
+                      "Sensibilidad / sensitivity": wilson((sens.carga == "ok").sum(), len(sens)),
+                      "Error": int((g.carga == "error").sum()), "Interrumpida / interrupted": int((g.carga == "interrumpida").sum())})
     salida.append(tabla(pd.DataFrame(filas)))
-    filas = [{"Navegador": b, "f16": f, "Cargó bien / loaded": wilson((g.carga == "ok").sum(), len(g))}
+    filas = [{"Navegador": b, "f16": f, "1.er intento / first attempt": wilson((g.primero == "ok").sum(), len(g))}
              for (b, f), g in ia.groupby(["familia_navegador", ia["gpu_f16"].fillna(-1).astype(int).map({1: "sí", 0: "no", -1: "sin WebGPU"})])]
     salida.append("\n" + tabla(pd.DataFrame(filas)))
 
+    est = ia[ia.std_tokens_s.notna()]
+    salida.append("\n## 3. Velocidad / Speed (H2)\n\n**Prueba estándar** (mismo pedido, 128 tokens): proporción de "
+                  "instalaciones que llegan a 3, 5 (criterio) y 10 tokens/s.\n")
+    filas = []
+    for (fam, mem), g in est.groupby(["familia_ia", "memoria"]):
+        q = g.std_tokens_s.quantile([.25, .5, .75])
+        filas.append({"IA": fam, "Memoria": mem, "n": len(g), "tokens/s": f"{q[.5]:.1f} ({q[.25]:.1f}–{q[.75]:.1f})",
+                      "≥3": wilson((g.std_tokens_s >= 3).sum(), len(g)), "≥5": wilson((g.std_tokens_s >= 5).sum(), len(g)),
+                      "≥10": wilson((g.std_tokens_s >= 10).sum(), len(g)), "1.ª palabra / TTFT s": f"{g.std_ttft_s.median():.1f}"})
+    salida.append(tabla(pd.DataFrame(filas)))
     ok = ia[(ia.carga == "ok") & ia.tokens_s.notna()]
-    salida.append("\n## 3. Velocidad / Speed (H2)\n\nMediana y rango intercuartil por teléfono.\n")
+    salida.append("\nSecundario: preguntas libres (no comparables entre personas). Mediana y rango intercuartil.\n")
     filas = []
     for (fam, mem), g in ok.groupby(["familia_ia", "memoria"]):
         q = g.tokens_s.quantile([.25, .5, .75])
@@ -103,7 +125,7 @@ def telefonos(salida: list[str]):
         salida.append(f"_Se corre con {MIN_MODELO} teléfonos o más (hoy: {ia['id_prueba'].nunique()})._\n")
     else:
         import statsmodels.formula.api as smf
-        m = ia.assign(ok=(ia.carga == "ok").astype(int), f16=ia.gpu_f16.fillna(0))
+        m = ia.assign(ok=(ia.primero == "ok").astype(int), f16=ia.gpu_f16.fillna(0))
         try:
             r = smf.gee("ok ~ memoria_gb + f16 + C(familia_ia) + C(familia_navegador)", "id_prueba", m,
                         family=__import__("statsmodels.api").api.families.Binomial()).fit()
@@ -115,9 +137,10 @@ def telefonos(salida: list[str]):
     salida.append("\n## 5. En el tiempo / Over time (prospectivo)\n\n")
     if len(ia):
         ia["mes"] = ia.fecha.str[:7]
-        filas = [{"Mes": mes, "Cargó bien / loaded": wilson((g.carga == "ok").sum(), len(g)),
-                  "tokens/s mediana": round(g[g.carga == "ok"].tokens_s.median(), 1) if (g.carga == "ok").any() else "—"}
-                 for mes, g in ia.groupby("mes")]
+        # Solo dentro del mismo modelo exacto: si cambia el modelo o el motor, la mejora no sería de los teléfonos.
+        filas = [{"Modelo": mod, "Mes": mes, "1.er intento / first attempt": wilson((g.primero == "ok").sum(), len(g)),
+                  "tokens/s (estándar)": round(g.std_tokens_s.median(), 1) if g.std_tokens_s.notna().any() else "—"}
+                 for (mod, mes), g in ia.groupby(["modelo_ia", "mes"])]
         salida.append(tabla(pd.DataFrame(filas)))
     else:
         salida.append(tabla(pd.DataFrame()))

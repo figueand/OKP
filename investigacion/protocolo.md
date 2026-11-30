@@ -1,6 +1,6 @@
 # Protocolo de investigación · OKP en teléfonos
 
-Versión 1 · 30 de noviembre de 2026 · [English](protocol.en.md)
+Versión 1.1 · 30 de noviembre de 2026 · [English](protocol.en.md)
 
 Este protocolo se escribe **antes** de juntar los datos, para que el análisis no se acomode a los resultados.
 Cualquier cambio posterior se anota en la sección 9 con su fecha.
@@ -29,9 +29,10 @@ Dos partes:
 
 ## 3. Unidad de análisis
 
-**El teléfono**, no el envío. Cada navegador guarda un número al azar (`id_prueba`). Si un mismo teléfono manda
-varios resultados, cuenta **una vez** por cada IA (vale el último intento). Contar envíos repetidos como si
-fueran teléfonos distintos inflaría los resultados (seudorreplicación).
+**La instalación** (teléfono + navegador), no el envío. Cada navegador guarda un número al azar (`id_prueba`): un
+mismo teléfono con dos navegadores cuenta como dos instalaciones, y se informa además cuántos modelos de teléfono
+distintos hay. Si una instalación manda varios resultados, cuenta **una vez** por cada IA. Contar envíos repetidos
+como si fueran distintos inflaría los resultados (seudorreplicación).
 
 En la parte B, la unidad es la **pregunta**, agrupada por paquete.
 
@@ -44,8 +45,10 @@ Ver el detalle de cada columna en [datos/diccionario.md](datos/diccionario.md).
 | Teléfono, sistema, navegador | El navegador lo informa (Chrome en Android da el modelo; Firefox no, la persona lo escribe) |
 | Memoria y núcleos | `navigator.deviceMemory` (redondeado, máximo 8 GB) y `hardwareConcurrency` |
 | Placa de video | WebGPU: marca, arquitectura y si soporta números de 16 bits (f16) |
-| Carga de la IA | cargó bien · error · **traba** (la app se cerró en medio de la carga o la respuesta) |
-| Velocidad | tokens por segundo y segundos hasta la primera palabra (WebLLM) |
+| Carga de la IA | cargó bien · error · **interrumpida** (la app se cerró en medio de la carga o la respuesta), con el resultado del **primer intento**, la cantidad de intentos y si la pestaña quedó oculta |
+| Velocidad (principal) | **prueba estándar**: el mismo pedido y exactamente 128 tokens de salida en todos los teléfonos; tokens por segundo y segundos hasta la primera palabra (WebLLM) |
+| Velocidad (secundaria) | lo mismo en las preguntas libres de la persona (no comparable entre personas) |
+| Batería | nivel y si está cargando (si el navegador lo informa) |
 | Respuestas ilegibles | cuántas cortó la app por texto roto |
 | Búsqueda | milisegundos por pregunta |
 | Acierto@3 | la ficha esperada está entre las 3 primeras |
@@ -53,13 +56,17 @@ Ver el detalle de cada columna en [datos/diccionario.md](datos/diccionario.md).
 
 ## 5. Hipótesis y criterios fijados antes
 
-- **H1 (descriptiva).** Proporción de teléfonos en que la IA carga bien, por modelo de IA y grupo de memoria
-  (≤4 GB, 6 GB, ≥8 GB).
-- **H2.** En los teléfonos en que carga, la velocidad mediana es de **5 tokens por segundo o más** (más o menos
-  la velocidad de lectura en voz alta). Se informa la proporción de teléfonos que llega a ese umbral.
+- **H1 (descriptiva).** Proporción de instalaciones en que la IA carga bien **en el primer intento** (principal) y
+  en el último (secundario), por modelo de IA y grupo de memoria (≤4 GB, 6 GB, ≥8 GB).
+- **H2.** En la prueba estándar, la velocidad mediana es de **5 tokens por segundo o más**. Fundamento: la lectura
+  en silencio ronda 240 palabras por minuto (Brysbaert, 2019) y en español cada palabra son 1,3 a 1,6 tokens, o sea
+  unos 5–6 tokens por segundo. Se informa la proporción que llega a 3, 5 y 10 tokens por segundo.
 - **H3 (exploratoria).** La carga correcta se asocia con la memoria, el soporte de 16 bits, el navegador y la IA.
   Solo con **50 teléfonos o más** con IA.
-- **H4.** En cada paquete, acierto@3 ≥ 90 % y silencio correcto ≥ 90 %.
+- **H4.** En cada paquete, acierto@3 ≥ 90 % y silencio correcto ≥ 90 %, con preguntas **nuevas**: al menos 50 por
+  paquete, 20 % ajenas al tema, escritas por personas que no armaron las fichas y juntadas antes de mirarlas. Los
+  umbrales quedan fijos al registrar (commit del registro). Las 31 preguntas piloto por paquete no cuentan como
+  confirmación.
 - **H5 (fase 2).** Las respuestas redactadas por la IA son fieles a las fichas y citan bien. Lo evalúan dos
   personas por separado, sin saber qué IA respondió.
 
@@ -71,7 +78,12 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 - Velocidad: mediana y rango intercuartil por teléfono.
 - H3: regresión logística con ecuaciones de estimación generalizadas (GEE), agrupada por teléfono.
   Se informa como **asociación**, no como causa.
-- Tendencia: lo mismo por trimestre y por versión de la app.
+- Análisis de sensibilidad de H1: sin las cargas interrumpidas en que la pestaña quedó oculta.
+- Tendencia: por trimestre, **solo dentro del mismo modelo exacto** y la misma versión del motor; si cambian, se
+  anota y se compara aparte.
+- Los subgrupos son descriptivos y no se corrigen por comparaciones múltiples; solo H2 y H4 tienen criterio.
+- Antes de cada ronda se verifica que la búsqueda de la app (JavaScript) y la de Python devuelvan las mismas 3
+  fichas en las preguntas de prueba.
 - Los datos que faltan no se inventan: se informan como «sin dato».
 - Cuántos teléfonos hacen falta: con **100 teléfonos** una proporción se estima con ±10 puntos; con 30 por grupo
   de memoria, con ±17. Meta de la primera ronda: 100 teléfonos, al menos 30 por grupo.
@@ -79,6 +91,9 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 ## 7. Límites conocidos
 
 - La muestra se elige sola (quien lee Reddit y tiene ganas de probar): no representa a toda la población.
+- Quien tuvo una mala experiencia puede no reportar: la tasa de fallas medida es un **mínimo**, y no se sabe
+  cuántas personas probaron sin reportar.
+- Calor, ahorro de batería y apps abiertas cambian la velocidad y no se controlan (se anota la batería).
 - `deviceMemory` está redondeado y no pasa de 8 GB: no separa 8 de 12 GB.
 - Firefox y Safari no dicen el modelo del teléfono.
 - Las preguntas de prueba las escribió la misma persona que armó las fichas. Hacen falta preguntas de otras
@@ -89,6 +104,8 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 ## 8. Ética y datos personales
 
 - No se juntan preguntas, respuestas, nombres, ubicación ni la dirección de internet.
+- De los comentarios de Reddit se guarda **solo el bloque del resultado**, sin el nombre de usuario ni el resto del
+  comentario.
 - Nada se envía solo: la persona ve el texto y decide si lo publica.
 - El número de prueba es al azar y no identifica a nadie.
 - Los datos quedan públicos en este repositorio (CC BY 4.0).
@@ -99,6 +116,7 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 | Fecha | Cambio | Motivo |
 | --- | --- | --- |
 | 30 nov 2026 | Versión 1 | — |
+| 30 nov 2026 | Versión 1.1, antes del registro: instalación como unidad, primer intento, «interrumpida», prueba estándar, batería, preguntas externas para H4, privacidad de Reddit | Revisión previa ([revision-previa.md](revision-previa.md)) |
 
 ## 10. Calendario
 

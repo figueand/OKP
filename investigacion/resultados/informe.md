@@ -4,7 +4,7 @@ Generado por `scripts/analizar.py`. No editar a mano / generated, do not edit.
 
 ## 1. Muestra / Sample
 
-Teléfonos distintos / distinct phones: **0** · con algún intento de IA / with an AI attempt: **0** · envíos / submissions: 0
+Instalaciones (teléfono + navegador) / installations: **0** · modelos de teléfono conocidos / known phone models: **0** · con algún intento de IA / with an AI attempt: **0** · envíos / submissions: 0
 
 
 **Sistema / OS**
@@ -24,7 +24,7 @@ _Sin datos todavía / No data yet._
 
 ## 2. ¿Arranca la IA? / Does the AI load? (H1)
 
-Proporción de teléfonos en que la IA cargó bien, con intervalo de Wilson al 95 %. «Traba» = la app se cerró durante la carga o la respuesta.
+Proporción de instalaciones en que la IA cargó bien **en el primer intento** (principal) y en el último (secundario), con intervalo de Wilson al 95 %. «Interrumpida» = la app se cerró durante la carga o la respuesta. Sensibilidad: sin las interrumpidas con la pestaña oculta. Las fallas son un mínimo: quien tuvo problemas puede no haber reportado.
 
 _Sin datos todavía / No data yet._
 
@@ -34,7 +34,12 @@ _Sin datos todavía / No data yet._
 
 ## 3. Velocidad / Speed (H2)
 
-Mediana y rango intercuartil por teléfono.
+**Prueba estándar** (mismo pedido, 128 tokens): proporción de instalaciones que llegan a 3, 5 (criterio) y 10 tokens/s.
+
+_Sin datos todavía / No data yet._
+
+
+Secundario: preguntas libres (no comparables entre personas). Mediana y rango intercuartil.
 
 _Sin datos todavía / No data yet._
 

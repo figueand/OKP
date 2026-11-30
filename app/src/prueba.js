@@ -7,16 +7,31 @@ const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {};
 const guardar = (r) => { try { localStorage.setItem(CLAVE, JSON.stringify(r)); } catch { /* sin espacio: no importa */ } };
 
 let r = leer();
-// Número al azar de este navegador: permite contar cada teléfono una sola vez aunque mande varios resultados.
-// No identifica a la persona.
+// Número al azar de este navegador (la «instalación»: teléfono + navegador). Permite contar cada instalación una
+// sola vez aunque mande varios resultados. No identifica a la persona.
 if (!r.id) r.id = Math.random().toString(36).slice(2, 10);
 // eslint-disable-next-line no-undef
 const VERSION = typeof __VERSION_APP__ === 'string' ? __VERSION_APP__ : 'local';
 
-// Si la app se cerró con la IA cargando o respondiendo, casi seguro se trabó el teléfono o el navegador la cerró.
-if (r.ia?.estado === 'cargando') r.ia.estado = 'no terminó de cargar (¿se trabó o se cerró?)';
-if (r.ia?.estado === 'respondiendo') r.ia.estado = 'se cortó mientras respondía (¿se trabó o se cerró?)';
+// Si la app se cerró con la IA cargando o respondiendo, quedó «interrumpida»: se trabó el teléfono, el navegador la
+// cerró, o la persona cambió de app o la cerró. Por eso también se anota si la pestaña quedó oculta.
+if (r.ia?.estado === 'cargando') cerrarIntento('interrumpida mientras cargaba');
+if (r.ia?.estado === 'respondiendo') cerrarIntento('interrumpida mientras respondía');
 guardar(r);
+
+function cerrarIntento(estado) {
+  r.ia.estado = estado;
+  delete r.ia.inicio;
+  if (!r.ia.primero) r.ia.primero = estado;
+}
+
+// Si la pestaña se oculta con la IA trabajando, la interrupción puede no ser una traba del teléfono.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && ['cargando', 'respondiendo'].includes(r.ia?.estado)) {
+    r.ia.oculta = true;
+    guardar(r);
+  }
+});
 
 /** Datos del equipo que el navegador deja ver. Chrome en Android da el modelo del teléfono; Firefox no. */
 export async function equipo() {
@@ -43,23 +58,32 @@ export async function equipo() {
       e.gpu_buffer_mb = Math.round(a.limits.maxBufferSize / 2 ** 20);
     } else e.gpu = 'sin WebGPU';
   } catch { e.gpu = 'sin WebGPU'; }
+  try {
+    const b = await navigator.getBattery?.();
+    if (b) e.bateria = `${Math.round(b.level * 100)} %${b.charging ? ' · cargando / charging' : ''}`;
+  } catch { /* no disponible */ }
   return e;
 }
 
 // La última IA que se intentó queda guardada aunque después se use el modo búsqueda: si trabó el teléfono,
 // ese dato es el que más importa.
 export function iaCargando(id) {
-  r = { ...r, modo: 'IA', ia: { id, estado: 'cargando', inicio: Date.now() }, respuestas: [] };
+  // Los intentos se cuentan por modelo; el resultado del primero queda guardado (los fracasos no se esconden).
+  const mismo = r.ia?.id === id;
+  r = { ...r, modo: 'IA', ia: { id, estado: 'cargando', inicio: Date.now(), intentos: (mismo ? r.ia.intentos || 0 : 0) + 1,
+    primero: mismo ? r.ia.primero : undefined, oculta: false }, respuestas: mismo ? r.respuestas || [] : [], estandar: mismo ? r.estandar : undefined };
   guardar(r);
 }
 export function iaLista(segundos) {
   r.ia = { ...r.ia, estado: 'cargó bien', segundos_carga: Math.round(segundos) };
   delete r.ia.inicio;
+  if (!r.ia.primero) r.ia.primero = 'cargó bien';
   guardar(r);
 }
 export function iaFallo(mensaje) {
   r.ia = { ...r.ia, estado: `no arrancó: ${String(mensaje).slice(0, 160)}` };
   delete r.ia.inicio;
+  if (!r.ia.primero) r.ia.primero = 'no arrancó';
   guardar(r);
 }
 export function sinIA() {
@@ -83,6 +107,18 @@ export function respuesta(uso, roto) {
   }].slice(-20);
   guardar(r);
 }
+/** Resultado de la prueba estándar de velocidad (mismo pedido y 128 tokens en todos los teléfonos). */
+export function estandar(uso) {
+  if (!r.ia) return;
+  r.ia.estado = 'cargó bien';
+  r.estandar = uso ? {
+    tps: +(uso.decode_tokens_per_s || 0).toFixed(1),
+    ttft: +(uso.time_to_first_token_s || 0).toFixed(1),
+    prefill: +(uso.prefill_tokens_per_s || 0).toFixed(1),
+  } : null;
+  guardar(r);
+}
+
 export function busqueda(ms) {
   r.busquedas = [...(r.busquedas || []), Math.round(ms)].slice(-20);
   guardar(r);
@@ -108,8 +144,11 @@ export async function informe() {
     `- Modo ahora / Current mode: ${r.modo === 'IA' ? 'IA' : r.modo ? 'solo búsqueda / search only' : '-'}`,
     `- Última IA probada / Last model tried: ${ia.id}`,
     `- Carga / Load: ${ia.estado}${ia.segundos_carga ? ` (${ia.segundos_carga} s)` : ''}`,
+    `- Intentos / Attempts: ${ia.intentos ?? '-'} · primero / first: ${ia.primero || '-'} · pestaña oculta / tab hidden: ${ia.oculta ? 'sí/yes' : 'no'}`,
+    `- Prueba estándar / Standard test: ${r.estandar ? `${r.estandar.tps} tokens/s · 1.ª palabra / first token: ${r.estandar.ttft} s · lectura / prefill: ${r.estandar.prefill} tokens/s` : '-'}`,
     `- Respuestas / Answers: ${rs.length}${rs.length ? ` · tokens/s: ${mediana(rs.map((x) => x.tps)) ?? '-'} · 1.ª palabra / first token: ${mediana(rs.map((x) => x.ttft)) ?? '-'} s · ilegibles / garbled: ${rs.filter((x) => x.roto).length}` : ''}`,
     `- Búsqueda / Search: ${r.busquedas?.length ? `${mediana(r.busquedas)} ms` : '-'}`,
+    `- Batería / Battery: ${e.bateria || '-'}`,
     `- Fecha / Date: ${new Date().toISOString().slice(0, 10)}`,
     `- Versión / Version: ${VERSION} · id ${r.id}`,
     '- Comentario / Comment: ',

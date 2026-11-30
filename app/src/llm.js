@@ -87,3 +87,14 @@ export async function responder(instrucciones, pedido, alPedazo) {
   }
   return { texto, uso };
 }
+
+// Prueba estándar de velocidad: el mismo pedido y exactamente 128 tokens de salida en todos los teléfonos, para
+// que la velocidad se pueda comparar (protocolo, H2). Devuelve los tiempos del motor.
+const PEDIDO_ESTANDAR = 'Explicá en un párrafo, con palabras simples, por qué conviene tomar agua durante una caminata larga en la montaña, y qué señales indican que una persona necesita descansar.';
+export async function pruebaEstandar() {
+  const r = await motor.chat.completions.create({
+    messages: [{ role: 'user', content: PEDIDO_ESTANDAR }],
+    temperature: 0, max_tokens: 128, ignore_eos: true, stream: false,
+  });
+  return r.usage?.extra || null;
+}
