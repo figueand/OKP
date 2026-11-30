@@ -141,6 +141,18 @@ function producto(a, b) {
 }
 
 /** Convierte un BLOB float16 little-endian a Float32Array. */
+/**
+ * Detecta una respuesta rota del modelo: cuando los números se desbordan en la placa de video, la IA escribe
+ * palabras sueltas en muchos alfabetos a la vez. En un paquete en español o inglés casi todas las letras
+ * son latinas; si más del 10 % no lo son (con al menos 30 letras), la respuesta se considera rota.
+ */
+export function textoRoto(texto) {
+  const letras = texto.match(/\p{L}/gu) || [];
+  if (letras.length < 30) return false;
+  const noLatinas = letras.filter((c) => !/\p{Script=Latin}/u.test(c)).length;
+  return noLatinas / letras.length > 0.1;
+}
+
 export function float16a32(u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const out = new Float32Array(u8.byteLength / 2);

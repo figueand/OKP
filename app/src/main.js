@@ -1,4 +1,4 @@
-import { Paquete, evaluarSeguridad } from './okp.js';
+import { Paquete, evaluarSeguridad, textoRoto } from './okp.js';
 import * as embeddings from './embeddings.js';
 import * as llm from './llm.js';
 
@@ -315,9 +315,18 @@ async function preguntar(pregunta) {
     }
     const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();
     const texto = caja.querySelector('.texto');
+    let roto = false;
     await llm.responder(instrucciones, p.armarPedido(pregunta, hallazgos), (parcial) => {
+      if (textoRoto(parcial)) { roto = true; return false; }
       texto.innerHTML = citasConEnlaces(parcial, ids, n);
     });
+    if (roto) {
+      // La IA escribió texto ilegible: se descarta y se muestran las fichas, como en el modo búsqueda.
+      const h = hallazgos[0];
+      const idea = (h.texto.match(/\*\*(Idea clave|Key idea):\*\*\s*([^\n]+)/) || [])[2] || h.texto.slice(0, 300);
+      caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono escribió una respuesta ilegible y la corté. Estas son las fichas que encontró. Si vuelve a pasar, tocá «Cambiar» y elegí otra IA o el modo búsqueda.</p><p class="texto">${escapar(idea.charAt(0).toUpperCase() + idea.slice(1))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
+      return;
+    }
     texto.classList.remove('escribiendo');
     caja.insertAdjacentHTML('beforeend', bloqueFuentes(hallazgos, n, false) + pieAviso);
   } catch (err) {
