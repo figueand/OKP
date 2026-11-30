@@ -72,6 +72,10 @@ export async function cargar(id, alProgreso = () => {}) {
   const worker = new Worker(new URL('./llm-worker.js', import.meta.url), { type: 'module' });
   motor = await CreateWebWorkerMLCEngine(worker, id, {
     initProgressCallback: (r) => alProgreso(r.progress, r.text),
+  }, {
+    // Ventana de 2048 tokens en vez de 4096: la memoria reservada en la placa de video es la mitad. Alcanza para las
+    // instrucciones, 2 fichas, la pregunta y una respuesta de 400 tokens.
+    context_window_size: 2048,
   });
   motorId = id;
   return motor;

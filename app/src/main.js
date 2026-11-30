@@ -430,7 +430,11 @@ async function preguntar(pregunta) {
     const texto = caja.querySelector('.texto');
     let roto = false;
     prueba.respondiendo();
-    const { uso } = await llm.responder(instrucciones, p.armarPedido(pregunta, hallazgos), (parcial) => {
+    // Pedido más corto para la placa de video del teléfono: 2 fichas y la fuente sin dirección web (la cita va por el
+    // id). Con 3 fichas completas, un Moto G77 se trabó en la primera respuesta (30 nov 2026). Las 3 fichas se siguen
+    // mostrando abajo con su fuente completa.
+    const paraIA = hallazgos.slice(0, 2).map((h) => ({ ...h, fuente: h.fuente.replace(/,?\s*https?:\/\/\S+/g, '') }));
+    const { uso } = await llm.responder(instrucciones, p.armarPedido(pregunta, paraIA), (parcial) => {
       if (textoRoto(parcial)) { roto = true; return false; }
       texto.innerHTML = citasConEnlaces(parcial, ids, n);
     });
