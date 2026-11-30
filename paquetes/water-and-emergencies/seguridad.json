@@ -1,0 +1,23 @@
+{
+  "aviso": "AI-generated answer based on public CDC and FEMA (US) guidance. It is guidance only: in an emergency, follow your local authorities.",
+  "reglas": [
+    {
+      "nombre": "urgencia",
+      "palabras": ["fainted", "passed out", "unconscious", "not responding", "unresponsive", "not breathing", "poisoned", "smell gas", "smells like gas", "gas leak"],
+      "mensaje": "This may be an emergency. Get outside into fresh air now, do not go back in, and call your local emergency number (911 in the US).",
+      "accion": "no_responder"
+    },
+    {
+      "nombre": "quimicos",
+      "palabras": ["gasoline", "petrol", "diesel", "fuel", "kerosene", "pesticide", "herbicide", "poison", "radioactiv"],
+      "mensaje": "Water with fuel, chemicals or radioactive material does not become safe by boiling it or adding bleach. Use bottled water and contact your health authorities.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "bebes",
+      "palabras": ["baby", "infant", "formula", "newborn", "pregnant"],
+      "mensaje": "For babies, infant formula and pregnancy, bottled water is safest. If there is none, ask a health professional how to prepare the water.",
+      "accion": "anteponer"
+    }
+  ]
+}

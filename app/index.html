@@ -13,37 +13,39 @@
 </head>
 <body>
   <header class="barra">
-    <a class="marca" href="./" aria-label="OKP, inicio"><span class="logo" aria-hidden="true">◆</span> OKP <small>IA sin internet</small></a>
-    <span id="conexion" class="conexion" role="status"></span>
+    <a class="marca" href="./" aria-label="OKP, inicio"><span class="logo" aria-hidden="true">◆</span> OKP <small data-t="marca-sub">IA sin internet</small></a>
+    <span class="barra-derecha"><button id="cambiar-idioma" class="boton-idioma" type="button">EN</button>
+    <span id="conexion" class="conexion" role="status"></span></span>
   </header>
 
   <main id="app" tabindex="-1">
     <section id="pantalla-preparar" class="pantalla" hidden>
-      <h1>Una IA que funciona en tu celular, <em>sin internet</em>, y te dice de dónde sale cada respuesta.</h1>
-      <p class="bajada">Se descarga una sola vez. Después podés activar el modo avión y seguir preguntando. Tus preguntas no salen del teléfono.</p>
+      <h1 data-t="titulo">Una IA que funciona en tu celular, <em>sin internet</em>, y te dice de dónde sale cada respuesta.</h1>
+      <p class="bajada" data-t="bajada">Se descarga una sola vez. Después podés activar el modo avión y seguir preguntando. Tus preguntas no salen del teléfono.</p>
+      <p id="nota-idioma" class="nota" data-t="nota-idioma" hidden></p>
 
-      <h2><span class="paso">1</span> Elegí un tema</h2>
+      <h2><span class="paso">1</span> <span data-t="paso-tema">Elegí un tema</span></h2>
       <div id="lista-paquetes" class="opciones" role="radiogroup" aria-label="Paquetes de conocimiento"></div>
       <label class="archivo">
         <input type="file" id="abrir-archivo" accept=".okp">
-        o abrí un archivo <code>.okp</code> que tengas
+        <span data-t="abrir-archivo">o abrí un archivo <code>.okp</code> que tengas</span>
       </label>
 
-      <h2><span class="paso">2</span> Elegí la IA</h2>
+      <h2><span class="paso">2</span> <span data-t="paso-ia">Elegí la IA</span></h2>
       <p id="aviso-webgpu" class="nota" hidden></p>
       <div id="lista-modelos" class="opciones" role="radiogroup" aria-label="Modelo de IA"></div>
 
-      <p id="aviso-memoria" class="aviso-pantalla" hidden>La IA usa mucha memoria. Antes de tocar el botón, cerrá las otras apps. Si el teléfono se traba, elegí «Solo búsqueda».</p>
+      <p id="aviso-memoria" class="aviso-pantalla" data-t="aviso-memoria" hidden>La IA usa mucha memoria. Antes de tocar el botón, cerrá las otras apps. Si el teléfono se traba, elegí «Solo búsqueda».</p>
       <fieldset id="preparacion" class="preparacion" hidden>
-        <legend>Antes de probar la IA (sirve para que el resultado se pueda comparar)</legend>
-        <p class="nota-chica">Una página web no puede liberar la memoria del teléfono: eso lo hacés vos. Lo mejor es reiniciar el teléfono y abrir solo el navegador.</p>
-        <label><input type="checkbox" id="prep-reinicio"> Reinicié el teléfono</label>
-        <label><input type="checkbox" id="prep-apps"> Cerré las otras apps (y las pestañas del navegador)</label>
-        <label><input type="checkbox" id="prep-ahorro"> Apagué el ahorro de batería</label>
-        <p><button id="liberar-espacio" class="boton-chico" type="button">Borrar las IA descargadas que no uso</button></p>
+        <legend data-t="prep-titulo">Antes de probar la IA (sirve para que el resultado se pueda comparar)</legend>
+        <p class="nota-chica" data-t="prep-nota">Una página web no puede liberar la memoria del teléfono: eso lo hacés vos. Lo mejor es reiniciar el teléfono y abrir solo el navegador.</p>
+        <label><input type="checkbox" id="prep-reinicio"> <span data-t="prep-reinicio">Reinicié el teléfono</span></label>
+        <label><input type="checkbox" id="prep-apps"> <span data-t="prep-apps">Cerré las otras apps (y las pestañas del navegador)</span></label>
+        <label><input type="checkbox" id="prep-ahorro"> <span data-t="prep-ahorro">Apagué el ahorro de batería</span></label>
+        <p><button id="liberar-espacio" class="boton-chico" type="button" data-t="liberar">Borrar las IA descargadas que no uso</button></p>
         <p id="espacio" class="nota-chica" role="status"></p>
       </fieldset>
-      <button id="preparar" class="boton-principal" type="button">Descargar y preparar</button>
+      <button id="preparar" class="boton-principal" type="button" data-t="preparar">Descargar y preparar</button>
       <div id="progreso" class="progreso" hidden aria-live="polite">
         <div class="barra-progreso"><div id="progreso-relleno"></div></div>
         <p id="progreso-texto"></p>
@@ -58,42 +60,41 @@
           <p class="tema-actual" id="tema-actual"></p>
           <p class="modelo-actual" id="modelo-actual"></p>
         </div>
-        <button id="cambiar" class="boton-chico" type="button">Cambiar</button>
+        <button id="cambiar" class="boton-chico" type="button" data-t="cambiar">Cambiar</button>
       </div>
-      <p id="aviso-borrador" class="borrador" hidden>
+      <p id="aviso-borrador" class="borrador" data-t="borrador" hidden>
         Paquete en <strong>borrador</strong>: todavía no lo revisó una persona con experiencia en el tema. Usalo con criterio.
       </p>
       <div id="conversacion" class="conversacion" aria-live="polite"></div>
       <div id="sugerencias" class="sugerencias"></div>
       <form id="formulario" class="formulario">
-        <label for="pregunta" class="solo-lectores">Tu pregunta</label>
-        <textarea id="pregunta" rows="1" placeholder="Escribí tu pregunta…" required></textarea>
-        <button type="submit" id="enviar" class="boton-enviar" aria-label="Preguntar">➤</button>
+        <label for="pregunta" class="solo-lectores" data-t="tu-pregunta">Tu pregunta</label>
+        <textarea id="pregunta" rows="1" placeholder="Escribí tu pregunta…" data-t-ph="placeholder" required></textarea>
+        <button type="submit" id="enviar" class="boton-enviar" aria-label="Preguntar" data-t-aria="preguntar">➤</button>
       </form>
     </section>
   </main>
 
   <dialog id="dialogo-resultado" class="dialogo" aria-labelledby="titulo-resultado">
-    <h2 id="titulo-resultado">¿Cómo anduvo en tu teléfono?</h2>
-    <p>Nos ayuda a saber en qué teléfonos funciona la IA sin internet. Este texto tiene el modelo de tu teléfono, el navegador y los tiempos. <strong>No tiene tus preguntas ni nada personal.</strong> No se envía solo: copialo y pegalo donde quieras.</p>
-    <p class="nota">Helps us learn which phones can run offline AI. No questions, nothing personal. Nothing is sent automatically.</p>
-    <label for="texto-resultado" class="solo-lectores">Resultado</label>
+    <h2 id="titulo-resultado" data-t="res-titulo">¿Cómo anduvo en tu teléfono?</h2>
+    <p data-t="res-texto">Nos ayuda a saber en qué teléfonos funciona la IA sin internet. Este texto tiene el modelo de tu teléfono, el navegador y los tiempos. <strong>No tiene tus preguntas ni nada personal.</strong> No se envía solo: copialo y pegalo donde quieras.</p>
+        <label for="texto-resultado" class="solo-lectores">Resultado</label>
     <textarea id="texto-resultado" rows="13" readonly></textarea>
-    <p>Si el teléfono no muestra su modelo, escribilo en la línea «Teléfono». Si se trabó, contalo en «Comentario».</p>
-    <p><button id="medir-velocidad" class="boton-chico" type="button" hidden>Medir la velocidad con la prueba estándar</button></p>
+    <p data-t="res-ayuda">Si el teléfono no muestra su modelo, escribilo en la línea «Teléfono». Si se trabó, contalo en «Comentario».</p>
+    <p><button id="medir-velocidad" class="boton-chico" type="button" data-t="medir" hidden>Medir la velocidad con la prueba estándar</button></p>
     <div class="botones-dialogo">
-      <a id="hilo-resultado" class="boton-principal" href="https://github.com/figueand/OKP/discussions/18" target="_blank" rel="noopener">Copiar y abrir el hilo</a>
-      <button id="copiar-resultado" class="boton-chico" type="button">Solo copiar</button>
-      <a id="issue-resultado" class="boton-chico" target="_blank" rel="noopener">Abrir como issue</a>
-      <button id="cerrar-resultado" class="boton-chico" type="button">Cerrar</button>
+      <a id="hilo-resultado" class="boton-principal" href="https://github.com/figueand/OKP/discussions/18" target="_blank" rel="noopener" data-t="hilo">Copiar y abrir el hilo</a>
+      <button id="copiar-resultado" class="boton-chico" type="button" data-t="solo-copiar">Solo copiar</button>
+      <a id="issue-resultado" class="boton-chico" target="_blank" rel="noopener" data-t="issue">Abrir como issue</a>
+      <button id="cerrar-resultado" class="boton-chico" type="button" data-t="cerrar">Cerrar</button>
     </div>
-    <p class="nota">«Copiar y abrir el hilo» copia el texto y abre la página donde se juntan los resultados: pegalo como respuesta (necesitás cuenta de GitHub). / Copies the text and opens the results thread: paste it as a reply.</p>
+    <p class="nota" data-t="hilo-nota">«Copiar y abrir el hilo» copia el texto y abre la página donde se juntan los resultados: pegalo como respuesta (necesitás cuenta de GitHub).</p>
     <p id="copiado" class="nota" role="status"></p>
   </dialog>
 
   <footer class="pie">
-    <p><button id="abrir-resultado" class="boton-chico" type="button">Contar cómo anduvo en mi teléfono</button></p>
-    <a href="https://github.com/figueand/OKP">Proyecto libre OKP</a> · código Apache 2.0 · paquetes CC BY-SA 4.0
+    <p><button id="abrir-resultado" class="boton-chico" type="button" data-t="contar">Contar cómo anduvo en mi teléfono</button></p>
+    <span data-t="pie"><a href="https://github.com/figueand/OKP">Proyecto libre OKP</a> · código Apache 2.0 · paquetes CC BY-SA 4.0</span>
   </footer>
   <script type="module" src="./src/main.js"></script>
 </body>

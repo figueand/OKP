@@ -2,6 +2,7 @@ import { Paquete, evaluarSeguridad, textoRoto } from './okp.js';
 import * as embeddings from './embeddings.js';
 import * as llm from './llm.js';
 import * as prueba from './prueba.js';
+import { t, idioma, aplicar as aplicarIdioma, cambiar as cambiarIdioma } from './idioma.js';
 
 const $ = (id) => document.getElementById(id);
 const CONFIG = 'okp-config';
@@ -26,21 +27,35 @@ const SUGERENCIAS = {
     '¿Cómo caliento a alguien con hipotermia?',
     '¿Cómo distingo un golpe de calor?',
   ],
+  'org.okp.water-and-emergencies': [
+    'How many drops of bleach per liter of water?',
+    'How many minutes do I need to boil water?',
+    'What should I put in an emergency go-bag?',
+    'How far from the house should the generator be?',
+  ],
   'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
 };
 
-const INSTRUCCIONES_BASE = `Reglas para responder:
+// Reglas para la IA, en el idioma del paquete (no en el de la interfaz).
+const INSTRUCCIONES_BASE = {
+  es: `Reglas para responder:
 - Usá solo la información de las fichas. No agregues datos que no estén en ellas.
 - Después de cada dato, citá el identificador de la ficha entre corchetes, por ejemplo [eg-fuerza-series-001].
 - Respondé en 3 a 6 oraciones, claras y simples, en español.
-- Si las fichas no responden la pregunta, decí: "No tengo información sobre eso en este paquete."`;
+- Si las fichas no responden la pregunta, decí: "No tengo información sobre eso en este paquete."`,
+  en: `Rules for answering:
+- Use only the information in the cards. Do not add facts that are not in them.
+- After each fact, cite the card identifier in square brackets, for example [we-water-boil-001].
+- Answer in 3 to 6 clear, simple sentences, in English.
+- If the cards do not answer the question, say: "I have no information about that in this pack."`,
+};
 
 const estado = { paquete: null, buscar: null, modelo: null, indice: [], elegido: null, archivoPropio: null };
 
 // ---------- Conexión ----------
 function mostrarConexion() {
   const sinRed = !navigator.onLine;
-  $('conexion').textContent = sinRed ? 'Sin internet ✓' : 'Con internet';
+  $('conexion').textContent = sinRed ? t('sin-red') : t('con-red');
   $('conexion').classList.toggle('sin-red', sinRed);
 }
 addEventListener('online', mostrarConexion);
@@ -82,22 +97,24 @@ async function armarPreparar() {
   }
   const lista = $('lista-paquetes');
   lista.replaceChildren();
-  // Por defecto, el paquete con más fichas (el de ejemplo queda para probar).
-  const porDefecto = [...estado.indice].sort((a, b) => b.fichas - a.fichas)[0]?.archivo;
-  estado.indice.forEach((p) => {
-    const etiqueta = p.sensible && p.fichas_revisadas < p.fichas ? '<span class="etiqueta">borrador</span>' : '';
+  // Primero los paquetes en el idioma de la interfaz; por defecto, el que tiene más fichas en ese idioma.
+  const deIdioma = (p) => (p.idioma === idioma ? 0 : 1);
+  const ordenados = [...estado.indice].sort((a, b) => deIdioma(a) - deIdioma(b) || b.fichas - a.fichas);
+  const porDefecto = ordenados[0]?.archivo;
+  ordenados.forEach((p) => {
+    const etiqueta = p.sensible && p.fichas_revisadas < p.fichas ? `<span class="etiqueta">${t('etiqueta-borrador')}</span>` : '';
     lista.append(opcion('paquete', p.archivo, p.nombre,
-      `${p.descripcion} · ${p.fichas} fichas · ${mb(p.bytes)}`,
+      `${p.descripcion} · ${p.fichas} ${t('fichas')} · ${mb(p.bytes)} · ${t('idioma-' + p.idioma)}`,
       { marcado: (config?.paquete ?? porDefecto) === p.archivo, etiqueta }));
   });
-  if (!estado.indice.length) lista.innerHTML = '<p class="nota">No se pudo leer la lista de paquetes. Abrí un archivo .okp.</p>';
+  if (!estado.indice.length) lista.innerHTML = `<p class="nota">${t('sin-indice')}</p>`;
 
   const gpu = await llm.hayWebGPU();
   const modelos = $('lista-modelos');
   modelos.replaceChildren();
   if (!gpu) {
     $('aviso-webgpu').hidden = false;
-    $('aviso-webgpu').textContent = 'Este navegador no tiene WebGPU, que hace falta para la IA que redacta. Podés usar el modo búsqueda, o probar con Chrome actualizado en Android o en la computadora.';
+    $('aviso-webgpu').textContent = t('sin-webgpu');
   }
   const guardado = config?.modelo;
   const elegido = guardado && guardado !== 'ninguno' && !llm.MODELOS.some((m) => m.id === guardado)
@@ -107,10 +124,10 @@ async function armarPreparar() {
     const listo = gpu && (await llm.enCache(m.id));
     modelos.append(opcion('modelo', m.id, m.nombre, m.detalle, {
       marcado: elegido === m.id && gpu, deshabilitado: !gpu,
-      etiqueta: listo ? '<span class="etiqueta lista">descargado</span>' : '',
+      etiqueta: listo ? `<span class="etiqueta lista">${t('descargado')}</span>` : '',
     }));
   }
-  modelos.append(opcion('modelo', 'ninguno', 'Solo búsqueda', 'Sin IA que redacte: muestra las fichas que responden tu pregunta · unos 120 MB',
+  modelos.append(opcion('modelo', 'ninguno', t('solo-busqueda'), t('solo-busqueda-det'),
     { marcado: elegido === 'ninguno' || !gpu }));
   mostrarPreparacion();
 }
@@ -126,9 +143,9 @@ $('abrir-archivo').addEventListener('change', async (e) => {
     estado.archivoPropio = `propio:${f.name}`;
     const lista = $('lista-paquetes');
     lista.querySelectorAll('input').forEach((i) => { i.checked = false; });
-    lista.prepend(opcion('paquete', estado.archivoPropio, p.manifiesto.nombre, `Archivo propio · ${p.manifiesto.fichas} fichas`, { marcado: true }));
+    lista.prepend(opcion('paquete', estado.archivoPropio, p.manifiesto.nombre, `${t('archivo-propio')} · ${p.manifiesto.fichas} ${t('fichas')}`, { marcado: true }));
   } catch (err) {
-    mostrarError(`Ese archivo no es un paquete OKP válido: ${err.message}`);
+    mostrarError(t('archivo-invalido', { e: err.message }));
   }
 });
 
@@ -169,8 +186,8 @@ async function empezarDescarga() {
   descargando = true;
   const ok = await pedirPantallaPrendida();
   $('aviso-pantalla').textContent = ok
-    ? 'La pantalla queda prendida mientras descarga. No cambies de app hasta que termine.'
-    : 'Dejá la pantalla prendida y no cambies de app hasta que termine: si no, la descarga se puede pausar.';
+    ? t('pantalla-ok')
+    : t('pantalla-no');
   $('aviso-pantalla').hidden = false;
 }
 
@@ -194,48 +211,48 @@ async function preparar({ automatico = false } = {}) {
     if (!(await llm.capacidadGPU())) modelo = 'ninguno';
     else modelo = llm.MODELOS.find((m) => m.id === modelo || m.nombre === llm.nombreDe(modelo))?.id ?? 'ninguno';
   }
-  if (!archivo) return mostrarError('Elegí un tema.');
+  if (!archivo) return mostrarError(t('elegi-tema'));
   mostrarError('');
   $('preparar').disabled = true;
   $('aviso-memoria').hidden = true;
   await empezarDescarga();
   try {
-    progreso(0.02, 'Paso 1 de 3 · Abriendo el paquete…');
+    progreso(0.02, t('paso1'));
     estado.paquete = await Paquete.abrir(await bytesDelPaquete(archivo));
     if (!embeddings.soportado(estado.paquete.modelo)) throw new Error(`este paquete usa el modelo "${estado.paquete.modelo}", que la app no soporta (¿es un paquete de prueba?)`);
 
-    progreso(0.05, 'Paso 2 de 3 · Preparando el buscador…');
-    estado.buscar = await embeddings.cargar(estado.paquete.modelo, (c, t) =>
-      progreso(0.05 + 0.25 * (c / t), `Paso 2 de 3 · Descargando el buscador (${mb(c)} de ${mb(t)})…`));
+    progreso(0.05, t('paso2'));
+    estado.buscar = await embeddings.cargar(estado.paquete.modelo, (c, tot) =>
+      progreso(0.05 + 0.25 * (c / tot), t('paso2b', { a: mb(c), b: mb(tot) })));
 
     estado.modelo = modelo === 'ninguno' ? null : modelo;
     estado.avisoModelo = '';
     if (estado.modelo) {
-      progreso(0.3, 'Paso 3 de 3 · Preparando la IA…');
+      progreso(0.3, t('paso3'));
       prueba.iaCargando(estado.modelo);
       prueba.preparacion({ reinicio: $('prep-reinicio').checked, apps: $('prep-apps').checked,
         ahorro: $('prep-ahorro').checked, libre_gb: await espacioLibreGB() });
       const inicio = performance.now();
       try {
         await llm.cargar(estado.modelo, (f, texto) =>
-          progreso(0.3 + 0.7 * f, `Paso 3 de 3 · ${texto.replace(/Fetching param cache\[(\d+)\/(\d+)\]/, 'Descargando la IA, parte $1 de $2').slice(0, 120)}`));
+          progreso(0.3 + 0.7 * f, t('paso3b', { t: texto.replace(/Fetching param cache\[(\d+)\/(\d+)\]/, t('parte')).slice(0, 120) })));
         prueba.iaLista((performance.now() - inicio) / 1000);
       } catch (err) {
         prueba.iaFallo(err.message);
         // Si la IA no arranca en este teléfono, la app sigue en modo búsqueda en vez de quedar trabada.
         console.error(err);
         estado.modelo = null;
-        estado.avisoModelo = `La IA no pudo arrancar en este teléfono (${err.message}). Seguís en modo búsqueda.`;
+        estado.avisoModelo = t('ia-no-arranco', { e: err.message });
       }
     }
     if (!estado.modelo) prueba.sinIA();
-    progreso(1, 'Listo. Ya podés usarlo sin internet.');
+    progreso(1, t('listo'));
     estado.archivo = archivo;
     guardarConfig({ paquete: archivo, modelo });
     abrirChat();
   } catch (err) {
     console.error(err);
-    mostrarError(`No se pudo preparar: ${err.message}`);
+    mostrarError(t('no-preparar', { e: err.message }));
     if (automatico) { await armarPreparar(); mostrar('preparar'); }
   } finally {
     terminarDescarga();
@@ -253,7 +270,7 @@ async function espacioLibreGB() {
 }
 async function mostrarEspacio() {
   const libre = await espacioLibreGB();
-  $('espacio').textContent = libre == null ? '' : `Espacio disponible para la app: unos ${libre} GB.`;
+  $('espacio').textContent = libre == null ? '' : t('espacio', { n: libre });
 }
 function mostrarPreparacion() {
   const ia = document.querySelector('input[name=modelo]:checked')?.value;
@@ -263,10 +280,10 @@ function mostrarPreparacion() {
 document.addEventListener('change', (e) => { if (e.target.name === 'modelo') mostrarPreparacion(); });
 $('liberar-espacio').addEventListener('click', async () => {
   const elegido = document.querySelector('input[name=modelo]:checked')?.value;
-  $('espacio').textContent = 'Borrando…';
+  $('espacio').textContent = t('borrando');
   const n = await llm.borrarOtras(elegido);
   await mostrarEspacio();
-  $('espacio').textContent = `${n ? `Borré ${n} IA que no usás. ` : 'No había otras IA descargadas. '}${$('espacio').textContent}`;
+  $('espacio').textContent = `${n ? t('borradas', { n }) : t('no-borradas')}${$('espacio').textContent}`;
   await armarPreparar();
   document.querySelector(`input[name=modelo][value="${elegido}"]`)?.click();
 });
@@ -287,10 +304,10 @@ document.addEventListener('click', (e) => {
 
 function abrirChat() {
   const m = estado.paquete.manifiesto;
-  $('tema-actual').textContent = `${m.nombre} · ${m.fichas} fichas`;
+  $('tema-actual').textContent = `${m.nombre} · ${m.fichas} ${t('fichas')}`;
   $('modelo-actual').textContent = estado.modelo
-    ? `IA: ${llm.nombreDe(estado.modelo)} · en tu teléfono`
-    : estado.avisoModelo || 'Modo búsqueda (sin IA que redacte)';
+    ? t('ia-en-tel', { m: llm.nombreDe(estado.modelo) })
+    : estado.avisoModelo || t('modo-busqueda');
   $('aviso-borrador').hidden = !(m.sensible && m.fichas_revisadas < m.fichas);
   const sug = SUGERENCIAS[m.id] || [];
   $('sugerencias').replaceChildren(...sug.map((s) => {
@@ -341,7 +358,8 @@ async function buscarEnOtros(pregunta, vector) {
   }
   let mejor = null;
   for (const info of estado.indice) {
-    if (info.archivo === estado.archivo) continue;
+    // Solo paquetes del mismo idioma: no se muestran fichas en otro idioma como respuesta.
+    if (info.archivo === estado.archivo || (info.idioma && info.idioma !== estado.paquete.manifiesto.idioma)) continue;
     try {
       if (!otrosAbiertos.has(info.archivo)) otrosAbiertos.set(info.archivo, await Paquete.abrir(await bytesDelPaquete(info.archivo)));
       const otro = otrosAbiertos.get(info.archivo);
@@ -361,9 +379,9 @@ function bloqueFuentes(hallazgos, n, abierto) {
     <article class="ficha" id="f-${n}-${h.id}">
       <h3>${escapar(h.titulo)}</h3>
       <p class="cuerpo">${escapar(h.texto.replace(/\*\*/g, ''))}</p>
-      <p class="fuente">${escapar(h.id)} · ${h.revisada ? 'revisada' : 'sin revisar'}</p>
+      <p class="fuente">${escapar(h.id)} · ${h.revisada ? t('revisada') : t('sin-revisar')}</p>
     </article>`).join('');
-  return `<details class="fuentes" ${abierto ? 'open' : ''}><summary>De dónde sale (${hallazgos.length} ${hallazgos.length === 1 ? 'ficha' : 'fichas'})</summary>${fichas}</details>`;
+  return `<details class="fuentes" ${abierto ? 'open' : ''}><summary>${t('de-donde', { n: hallazgos.length, f: hallazgos.length === 1 ? t('ficha') : t('fichas') })}</summary>${fichas}</details>`;
 }
 
 let contador = 0;
@@ -389,7 +407,7 @@ async function preguntar(pregunta) {
   const pieAviso = seg.aviso ? `<p class="aviso-ia">${escapar(seg.aviso)}</p>` : '';
   // Cuando no escribe la IA (urgencia, sin información o modo búsqueda), el aviso no dice "generada por IA".
   const pieSinIA = seg.aviso
-    ? '<p class="aviso-ia">Este texto sale tal cual de las fichas del paquete; ninguna IA lo redactó. Es orientativo y no reemplaza a un profesional.</p>'
+    ? `<p class="aviso-ia">${t('pie-sin-ia')}</p>`
     : '';
 
   try {
@@ -397,7 +415,7 @@ async function preguntar(pregunta) {
       caja.innerHTML = avisos + pieSinIA;
       return;
     }
-    caja.innerHTML = `${avisos}<p class="texto escribiendo">Buscando en las fichas…</p>`;
+    caja.innerHTML = `${avisos}<p class="texto escribiendo">${t('buscando')}</p>`;
     const t0 = performance.now();
     const vector = await estado.buscar(pregunta);
     const hallazgos = p.buscar(pregunta, vector, { k: 3 });
@@ -405,7 +423,7 @@ async function preguntar(pregunta) {
     if (!hallazgos.length) {
       const otro = await buscarEnOtros(pregunta, vector);
       if (!otro) {
-        caja.innerHTML = `${avisos}<p class="sin-info">No tengo información sobre eso en ninguno de los paquetes.</p>${pieSinIA}`;
+        caja.innerHTML = `${avisos}<p class="sin-info">${t('sin-info-todos')}</p>${pieSinIA}`;
         return;
       }
       // Las reglas de seguridad del otro paquete también se aplican, sin depender del modelo.
@@ -416,9 +434,9 @@ async function preguntar(pregunta) {
         caja.innerHTML = avisos + avisosOtro + pieSinIA;
         return;
       }
-      caja.innerHTML = `${avisos}${avisosOtro}<p class="sin-info">No está en «${escapar(p.manifiesto.nombre)}», pero sí en «${escapar(otro.info.nombre)}»:</p>`
+      caja.innerHTML = `${avisos}${avisosOtro}<p class="sin-info">${escapar(t('no-esta', { a: p.manifiesto.nombre, b: otro.info.nombre }))}</p>`
         + `${resumenFicha(otro.hallazgos[0], n)}${bloqueFuentes(otro.hallazgos, n, true)}`
-        + `<p><button type="button" class="boton-chico" data-pasar="${escapar(otro.info.archivo)}">Pasar a «${escapar(otro.info.nombre)}»</button></p>${pieSinIA}`;
+        + `<p><button type="button" class="boton-chico" data-pasar="${escapar(otro.info.archivo)}">${escapar(t('pasar', { b: otro.info.nombre }))}</button></p>${pieSinIA}`;
       return;
     }
     const ids = hallazgos.map((h) => h.id);
@@ -426,7 +444,7 @@ async function preguntar(pregunta) {
       caja.innerHTML = `${avisos}${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
-    const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();
+    const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE[p.manifiesto.idioma] || INSTRUCCIONES_BASE.es}`.trim();
     const texto = caja.querySelector('.texto');
     let roto = false;
     prueba.respondiendo();
@@ -440,22 +458,22 @@ async function preguntar(pregunta) {
     });
     // Si la IA dice que no tiene información pero la búsqueda sí encontró fichas, no se le cree: se muestra la ficha.
     // Las IA chicas (1B) a veces copian esa frase de las instrucciones aunque la ficha esté en el pedido.
-    const nego = !roto && hallazgos.length > 0 && /no tengo informaci[oó]n/i.test(texto.textContent || '');
+    const nego = !roto && hallazgos.length > 0 && /no tengo informaci[oó]n|have no information|no information about/i.test(texto.textContent || '');
     prueba.respuesta(uso, roto, nego);
     if (nego) {
-      caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono dijo que no tenía información, pero el paquete sí tiene fichas sobre tu pregunta. Te muestro la más cercana, tal cual está en el paquete.</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
+      caja.innerHTML = `${avisos}<p class="error">${t('nego')}</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
     if (roto) {
       // La IA escribió texto ilegible: se descarta y se muestran las fichas, como en el modo búsqueda.
-      caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono escribió una respuesta ilegible y la corté. Estas son las fichas que encontró. Si vuelve a pasar, tocá «Cambiar» y elegí otra IA o el modo búsqueda.</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
+      caja.innerHTML = `${avisos}<p class="error">${t('roto')}</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
     texto.classList.remove('escribiendo');
     caja.insertAdjacentHTML('beforeend', bloqueFuentes(hallazgos, n, false) + pieAviso);
   } catch (err) {
     console.error(err);
-    caja.innerHTML = `${avisos}<p class="error">Hubo un problema: ${escapar(err.message)}</p>`;
+    caja.innerHTML = `${avisos}<p class="error">${escapar(t('problema', { e: err.message }))}</p>`;
   } finally {
     $('enviar').disabled = false;
   }
@@ -466,14 +484,14 @@ const REPO = 'https://github.com/figueand/OKP';
 $('medir-velocidad').addEventListener('click', async () => {
   const b = $('medir-velocidad');
   b.disabled = true;
-  $('copiado').textContent = 'Midiendo… puede tardar hasta un minuto.';
+  $('copiado').textContent = t('midiendo');
   prueba.respondiendo();
   try {
     prueba.estandar(await llm.pruebaEstandar());
-    $('copiado').textContent = 'Listo: la velocidad quedó en el texto.';
+    $('copiado').textContent = t('medido');
   } catch (err) {
     prueba.respuesta(null, false);
-    $('copiado').textContent = `No se pudo medir: ${err.message}`;
+    $('copiado').textContent = t('no-medir', { e: err.message });
   } finally {
     b.disabled = false;
   }
@@ -483,7 +501,7 @@ $('abrir-resultado').addEventListener('click', async () => {
   const texto = await prueba.informe();
   $('texto-resultado').value = texto;
   $('issue-resultado').href = `${REPO}/issues/new?template=resultado-telefono.md&labels=resultado-telefono`
-    + `&title=${encodeURIComponent('Resultado: ' + (texto.match(/Phone: ([^(\n].*)/)?.[1] || 'mi teléfono'))}`
+    + `&title=${encodeURIComponent('Resultado: ' + (texto.match(/Phone: ([^(\n].*)/)?.[1] || t('mi-telefono')))}`
     + `&body=${encodeURIComponent('```\n' + texto + '\n```')}`;
   $('medir-velocidad').hidden = !estado.modelo;
   if (!$('dialogo-resultado').open) { $('copiado').textContent = ''; $('dialogo-resultado').showModal(); }
@@ -498,16 +516,23 @@ async function copiarResultado() {
 }
 $('copiar-resultado').addEventListener('click', async () => {
   await copiarResultado();
-  $('copiado').textContent = 'Copiado. Pegalo en Reddit o en GitHub.';
+  $('copiado').textContent = t('copiado');
 });
 // Copia y deja que el enlace abra el hilo de resultados (Discussions #18) en otra pestaña.
 $('hilo-resultado').addEventListener('click', () => {
   copiarResultado();
-  $('copiado').textContent = 'Copiado. En el hilo, tocá «Write a reply» o «Comment» y pegá el texto.';
+  $('copiado').textContent = t('copiado-hilo');
 });
 $('cerrar-resultado').addEventListener('click', () => $('dialogo-resultado').close());
 
 // ---------- Inicio ----------
+aplicarIdioma();
+$('cambiar-idioma').addEventListener('click', async () => {
+  cambiarIdioma();
+  mostrarConexion();
+  if (!$('pantalla-preparar').hidden) await armarPreparar();
+  else if (estado.paquete) abrirChat();
+});
 mostrarConexion();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('service worker', e));
@@ -523,7 +548,7 @@ if (guardada?.paquete && guardada.modelo && guardada.modelo !== 'ninguno') {
 } else if (guardada?.paquete) {
   mostrar('preparar');
   $('preparar').disabled = true;
-  progreso(0, 'Abriendo lo que ya descargaste…');
+  progreso(0, t('abriendo'));
   preparar({ automatico: true });
 } else {
   armarPreparar().then(() => mostrar('preparar'));
