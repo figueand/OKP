@@ -4,6 +4,7 @@ Fuentes:
   1. Issues de GitHub con la etiqueta `resultado-telefono` (necesita `gh`).
   2. Archivos de texto en datos/crudos/ (por ejemplo, comentarios de Reddit copiados a mano).
      Un archivo puede tener varios resultados: cada uno empieza con "OKP · resultado".
+     Privacidad: pegar SOLO el bloque del resultado, sin el nombre de usuario ni el resto del comentario.
 
 Uso:  python3 investigacion/scripts/importar.py [--sin-github]
 """
@@ -21,7 +22,8 @@ SALIDA = RAIZ / "datos" / "telefonos.csv"
 COLUMNAS = [
     "fuente", "ref", "fecha", "version_app", "id_prueba", "telefono", "sistema", "navegador", "familia_navegador",
     "memoria_gb", "nucleos", "gpu", "gpu_f16", "gpu_buffer_mb", "modo", "modelo_ia", "familia_ia",
-    "carga", "segundos_carga", "respuestas", "tokens_s", "ttft_s", "ilegibles", "busqueda_ms", "comentario",
+    "carga", "segundos_carga", "intentos", "primer_resultado", "pestana_oculta",
+    "std_tokens_s", "std_ttft_s", "std_prefill_s", "bateria_pct", "cargando", "respuestas", "tokens_s", "ttft_s", "ilegibles", "busqueda_ms", "comentario",
 ]
 
 
@@ -41,8 +43,8 @@ def clasificar_carga(t: str) -> str:
         return "ok"
     if "no arrancó" in t:
         return "error"
-    if "no terminó" in t or "se cortó" in t:
-        return "traba"
+    if "interrumpida" in t or "no terminó" in t or "se cortó" in t:
+        return "interrumpida"
     return "sin_dato"
 
 
@@ -77,6 +79,9 @@ def analizar_bloque(texto: str, fuente: str, ref: str) -> dict:
     modelo = campo(texto, "Última IA probada")
     navegador = campo(texto, "Navegador")
     f16 = re.search(r"f16: (sí|no)", gpu_linea)
+    intentos = campo(texto, "Intentos")
+    std = campo(texto, "Prueba estándar")
+    bat = campo(texto, "Batería")
     return {
         "fuente": fuente, "ref": ref,
         "fecha": campo(texto, "Fecha"),
@@ -90,6 +95,12 @@ def analizar_bloque(texto: str, fuente: str, ref: str) -> dict:
         "modo": "ia" if campo(texto, "Modo ahora").startswith("IA") else "busqueda",
         "modelo_ia": modelo, "familia_ia": familia_ia(modelo),
         "carga": clasificar_carga(carga), "segundos_carga": numero(r"\((\d+) s\)", carga),
+        "intentos": numero(r"^(\d+)", intentos),
+        "primer_resultado": clasificar_carga((re.search(r"primero / first: ([^·]*)", intentos) or [None, ""])[1].strip()),
+        "pestana_oculta": {"sí/yes": 1, "no": 0}.get((re.search(r"tab hidden: (\S+)", intentos) or [None, ""])[1]),
+        "std_tokens_s": numero(r"^([\d.]+) tokens/s", std), "std_ttft_s": numero(r"first token: ([\d.]+)", std),
+        "std_prefill_s": numero(r"prefill: ([\d.]+)", std),
+        "bateria_pct": numero(r"^(\d+) %", bat), "cargando": 1 if "cargando" in bat else (0 if bat and bat != "-" else None),
         "respuestas": numero(r"^(\d+)", resp) or 0, "tokens_s": numero(r"tokens/s: ([\d.]+)", resp),
         "ttft_s": numero(r"first token: ([\d.]+)", resp), "ilegibles": numero(r"garbled: (\d+)", resp),
         "busqueda_ms": numero(r"(\d+) ms", campo(texto, "Búsqueda")),

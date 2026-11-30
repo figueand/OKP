@@ -23,7 +23,12 @@ Lo arma `scripts/importar.py`. Para analizar, la unidad es el teléfono (`id_pru
 | modo | Modo al enviar / mode | `ia`, `busqueda` |
 | modelo_ia | Última IA probada (id de WebLLM) | texto |
 | familia_ia | IA agrupada | `llama-3.2-1b`, `qwen2.5-1.5b`, `gemma-3-1b`, `ninguna` |
-| carga | Resultado de la carga / load outcome | `ok`, `error`, `traba` (freeze), `sin_dato` |
+| carga | Resultado del último intento / last-attempt load outcome | `ok`, `error`, `interrumpida` (interrupted), `sin_dato` |
+| intentos | Intentos de carga con ese modelo / attempts | número |
+| primer_resultado | Resultado del primer intento / first-attempt outcome | como `carga` |
+| pestana_oculta | La pestaña quedó oculta con la IA trabajando / tab hidden | 1, 0 |
+| std_tokens_s, std_ttft_s, std_prefill_s | Prueba estándar: tokens/s, segundos hasta la primera palabra, lectura del pedido | número |
+| bateria_pct, cargando | Batería y si está cargando / battery | número; 1, 0 |
 | segundos_carga | Segundos que tardó en cargar | número |
 | respuestas | Respuestas de la IA medidas | número |
 | tokens_s | Mediana de tokens por segundo / median decode tokens/s | número |
@@ -49,5 +54,5 @@ Lo arma `scripts/busqueda.py`. Cada corrida agrega filas con su fecha y commit.
 
 ## crudos/
 
-Texto tal como lo pegó la gente (por ejemplo, comentarios de Reddit). Un archivo por hilo:
+Solo el bloque del resultado, tal como lo pegó la gente (por ejemplo, en Reddit), **sin nombre de usuario ni el resto del comentario**. Un archivo por hilo:
 `crudos/reddit/r-<subreddit>-<fecha>.txt`. No se edita: si un dato está mal, se corrige en el análisis y se anota.

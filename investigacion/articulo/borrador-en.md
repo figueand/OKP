@@ -18,7 +18,7 @@ largely unmeasured outside high-end devices. We describe an open, prospective, c
 to answer this across the real device landscape and to track it over time. Participants open a reference web
 application that downloads a small licensed knowledge pack (Open Knowledge Pack, `.okp`) and a 1–1.5 B-parameter
 model, use it offline, and share a structured, privacy-preserving report (device model, browser, reported memory,
-GPU capabilities, model load outcome including freezes, decode speed and time to first token). Retrieval quality is
+GPU capabilities, model load outcome including interruptions, decode speed and time to first token). Retrieval quality is
 measured separately on per-pack test sets (hit@3 and correct abstention). The unit of analysis is the device; we
 pre-specify proportions with Wilson intervals, medians with interquartile ranges, and an exploratory clustered
 logistic model. Measurements repeat quarterly. The protocol, application, analysis code and data are openly
@@ -50,8 +50,8 @@ should, and (c) generates at a usable speed, and how does this change over time?
 
 - **H1 (descriptive).** Proportion of devices on which the model loads successfully, by model and memory group
   (≤4, 6, ≥8 GB).
-- **H2.** Among devices where it loads, median decode speed ≥5 tokens/s; we report the share of devices at or above
-  this bar.
+- **H2.** On the standard test, median decode speed ≥5 tokens/s (silent reading is about 240 words per minute
+  [Brysbaert, 2019], i.e. 5–6 tokens/s in Spanish); we report shares at ≥3, ≥5 and ≥10 tokens/s.
 - **H3 (exploratory).** Load success is associated with reported memory, 16-bit shader support, browser and model
   (analysed only with ≥50 devices with a generation attempt).
 - **H4.** Per pack, hit@3 ≥90 % and correct abstention ≥90 % on its test set.
@@ -81,8 +81,11 @@ access to the application; no compensation.
    automatically.
 
 Before loading a model, the application records an "in progress" state locally. If the application is reopened
-with that state still set, the report records a **freeze** (the page closed during load or generation), which
-captures failures that would otherwise go unreported.
+with that state still set, the report records an **interruption** (the page closed during load or generation), and also
+whether the tab was hidden meanwhile, which separates likely device freezes from the participant switching apps.
+The application counts attempts per model and keeps the first-attempt outcome, so later successes do not hide
+earlier failures. An optional **standard speed test** runs the same prompt with exactly 128 output tokens on every
+device, making decode speed comparable across participants.
 
 ### 3.4 Measures
 
@@ -99,8 +102,10 @@ similarity threshold) for off-topic questions.
 
 ### 3.5 Unit of analysis and sample size
 
-The device is the unit of analysis. Multiple reports from one device count once per model (latest attempt), to
-avoid pseudoreplication. For a proportion near 50 %, 100 devices yield a 95 % interval half-width of about 10
+The device is the unit of analysis. The random identifier lives in the browser, so the unit is strictly an
+installation (device + browser); the number of distinct device models is reported alongside. Multiple reports
+from one installation count once per model, to avoid pseudoreplication. Load success is analysed on the first
+attempt (primary) and the last (secondary). For a proportion near 50 %, 100 devices yield a 95 % interval half-width of about 10
 points; 30 devices per memory group yield about 17. The first-round target is 100 devices with at least 30 per
 memory group. For part B the unit is the question, grouped by pack.
 
@@ -128,7 +133,7 @@ be pooled.
 
 ## 5. Limitations
 
-Self-selected participants from technical communities over-represent recent, higher-end devices and enthusiasts;
+Participants with bad experiences may not report, so failure rates are lower bounds. Self-selected participants from technical communities over-represent recent, higher-end devices and enthusiasts;
 memory reported by the browser is coarse; some browsers do not expose the device model; test questions in the pilot
 were written by the pack author; browser inference underestimates native performance.
 
@@ -147,6 +152,8 @@ No funding. No competing interests.
 
 <!-- Verificar cada una (DOI y páginas) antes de enviar. -->
 
+- Brysbaert, M. (2019). How many words do we read per minute? A review and meta-analysis of reading rate.
+  *Journal of Memory and Language*, 109, 104047.
 - Hurlbert, S. H. (1984). Pseudoreplication and the design of ecological field experiments. *Ecological
   Monographs*, 54(2), 187–211.
 - Lewis, P., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in Neural

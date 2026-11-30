@@ -422,14 +422,30 @@ async function preguntar(pregunta) {
 
 // ---------- Contar cómo anduvo en este teléfono ----------
 const REPO = 'https://github.com/figueand/OKP';
+$('medir-velocidad').addEventListener('click', async () => {
+  const b = $('medir-velocidad');
+  b.disabled = true;
+  $('copiado').textContent = 'Midiendo… puede tardar hasta un minuto.';
+  prueba.respondiendo();
+  try {
+    prueba.estandar(await llm.pruebaEstandar());
+    $('copiado').textContent = 'Listo: la velocidad quedó en el texto.';
+  } catch (err) {
+    prueba.respuesta(null, false);
+    $('copiado').textContent = `No se pudo medir: ${err.message}`;
+  } finally {
+    b.disabled = false;
+  }
+  $('abrir-resultado').click();
+});
 $('abrir-resultado').addEventListener('click', async () => {
   const texto = await prueba.informe();
   $('texto-resultado').value = texto;
   $('issue-resultado').href = `${REPO}/issues/new?template=resultado-telefono.md&labels=resultado-telefono`
     + `&title=${encodeURIComponent('Resultado: ' + (texto.match(/Phone: ([^(\n].*)/)?.[1] || 'mi teléfono'))}`
     + `&body=${encodeURIComponent('```\n' + texto + '\n```')}`;
-  $('copiado').textContent = '';
-  $('dialogo-resultado').showModal();
+  $('medir-velocidad').hidden = !estado.modelo;
+  if (!$('dialogo-resultado').open) { $('copiado').textContent = ''; $('dialogo-resultado').showModal(); }
 });
 $('copiar-resultado').addEventListener('click', async () => {
   try {
