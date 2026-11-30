@@ -39,6 +39,12 @@ const SUGERENCIAS = {
     'How do I warm up someone with hypothermia?',
     'How can I tell if it\'s heat stroke?',
   ],
+  'org.okp.exercise-basics': [
+    'I\'ve never exercised, where do I start?',
+    'How many reps should I do in each set?',
+    'How do I know if I\'m jogging too hard?',
+    'My grandmother falls often, what exercises help her?',
+  ],
   'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
 };
 

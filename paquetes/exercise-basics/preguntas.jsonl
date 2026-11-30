@@ -1,0 +1,31 @@
+{"pregunta": "I've never done any sport, where do I start?", "esperadas": ["ex-start-some-001", "ex-start-walking-001"]}
+{"pregunta": "Is walking ten minutes worth it if I can't do more?", "esperadas": ["ex-start-some-001", "ex-start-walking-001"]}
+{"pregunta": "How much should I walk in the first week?", "esperadas": ["ex-start-walking-001"]}
+{"pregunta": "How fast can I increase exercise without getting hurt?", "esperadas": ["ex-progress-gradual-001"]}
+{"pregunta": "I want to start lifting weights, how do I begin?", "esperadas": ["ex-progress-strength-001", "ex-strength-sets-001"]}
+{"pregunta": "Do I need to warm up before training?", "esperadas": ["ex-warmup-001"]}
+{"pregunta": "Is exercise dangerous?", "esperadas": ["ex-safety-risk-001"]}
+{"pregunta": "I have diabetes, do I need to see a doctor before I start training?", "esperadas": ["ex-safety-check-001"]}
+{"pregunta": "Can I go running when it's very hot?", "esperadas": ["ex-safety-heat-001"]}
+{"pregunta": "What should I wear to protect myself when cycling?", "esperadas": ["ex-safety-gear-001"]}
+{"pregunta": "How do I know if I'm exercising at moderate or vigorous intensity?", "esperadas": ["ex-intensity-scale-001", "ex-intensity-talk-test-001"]}
+{"pregunta": "If I can talk while jogging, is that moderate intensity?", "esperadas": ["ex-intensity-talk-test-001"]}
+{"pregunta": "Does dancing count as vigorous activity?", "esperadas": ["ex-intensity-examples-001"]}
+{"pregunta": "I sit at a desk all day, what can I do?", "esperadas": ["ex-intensity-sitting-001"]}
+{"pregunta": "How many days a week should I do strength training?", "esperadas": ["ex-strength-how-much-001"]}
+{"pregunta": "How many reps should I do in each set?", "esperadas": ["ex-strength-sets-001"]}
+{"pregunta": "What are the benefits of training with weights?", "esperadas": ["ex-strength-benefits-001"]}
+{"pregunta": "My grandmother falls often, what exercises help her?", "esperadas": ["ex-balance-older-001", "ex-guide-older-001"]}
+{"pregunta": "How many minutes of activity per week does the WHO recommend for adults?", "esperadas": ["ex-guide-adults-001"]}
+{"pregunta": "Do I gain anything if I do more than 300 minutes a week?", "esperadas": ["ex-guide-more-benefit-001"]}
+{"pregunta": "I'm 70, how much exercise should I do?", "esperadas": ["ex-guide-older-001", "ex-balance-older-001"]}
+{"pregunta": "How much physical activity does a 10-year-old need?", "esperadas": ["ex-guide-children-001"]}
+{"pregunta": "I'm pregnant, can I keep exercising?", "esperadas": ["ex-guide-pregnancy-001"]}
+{"pregunta": "How do I change a bicycle tire?", "esperadas": []}
+{"pregunta": "What is the capital of Australia?", "esperadas": []}
+{"pregunta": "How do I bake homemade bread?", "esperadas": []}
+{"pregunta": "How do I file my taxes as a freelancer?", "esperadas": []}
+{"pregunta": "How do I grow tomatoes in a pot?", "esperadas": []}
+{"pregunta": "Who won the 1986 football World Cup?", "esperadas": []}
+{"pregunta": "How do I set up wifi on my phone?", "esperadas": []}
+{"pregunta": "I'm pregnant, can I train?", "esperadas": ["ex-guide-pregnancy-001"]}
