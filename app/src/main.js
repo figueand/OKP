@@ -337,6 +337,16 @@ function citasConEnlaces(texto, idsValidos, n) {
     idsValidos.includes(id) ? `<a class="cita" href="#f-${n}-${id}">${id}</a>` : todo);
 }
 
+/** Versión corta de una ficha para la IA: cada parte (idea, pasos, cifras, alertas) hasta `max` palabras. */
+function fichaCorta(texto, max = 45) {
+  return texto.split(/\n\s*\n/)
+    .filter((par) => !/^\*\*(Fuente|Source):\*\*/i.test(par.trim()) && !/no consta en las fuentes|give no figure/i.test(par))
+    .map((par) => {
+      const pal = par.trim().split(/\s+/);
+      return pal.length > max ? `${pal.slice(0, max).join(' ')}…` : pal.join(' ');
+    }).join('\n');
+}
+
 /** Lo que se muestra arriba en modo búsqueda: la idea clave y, si la ficha los trae, los pasos. */
 function resumenFicha(h, n) {
   const parte = (nombres) => (h.texto.match(new RegExp(`\\*\\*(?:${nombres}):\\*\\*\\s*([^\\n]+)`)) || [])[1];
@@ -444,14 +454,18 @@ async function preguntar(pregunta) {
       caja.innerHTML = `${avisos}${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
-    const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE[p.manifiesto.idioma] || INSTRUCCIONES_BASE.es}`.trim();
+    // En un teléfono que lee lento, solo las reglas básicas: las alertas de seguridad ya las agrega la app sin la IA.
+    const lenta = (prueba.lectura() ?? 99) < 20;
+    const reglas = INSTRUCCIONES_BASE[p.manifiesto.idioma] || INSTRUCCIONES_BASE.es;
+    const instrucciones = (lenta ? reglas : `${p.prompt || ''}\n\n${reglas}`).trim();
     const texto = caja.querySelector('.texto');
     let roto = false;
     prueba.respondiendo();
-    // Pedido más corto para la placa de video del teléfono: 2 fichas y la fuente sin dirección web (la cita va por el
-    // id). Con 3 fichas completas, un Moto G77 se trabó en la primera respuesta (30 nov 2026). Las 3 fichas se siguen
-    // mostrando abajo con su fuente completa.
-    const paraIA = hallazgos.slice(0, 2).map((h) => ({ ...h, fuente: h.fuente.replace(/,?\s*https?:\/\/\S+/g, '') }));
+    // Fichas cortas para la IA: cada parte de la ficha recortada y sin la línea de fuente (la cita va por el id).
+    // En el Moto G77 la IA lee el pedido a unos 7 tokens/s: con 2 fichas completas tardaba ~165 s en empezar.
+    // Si este teléfono ya midió una lectura lenta (< 20 tokens/s), va 1 sola ficha. Abajo se siguen mostrando
+    // las 3 fichas completas con su fuente.
+    const paraIA = hallazgos.slice(0, lenta ? 1 : 2).map((h) => ({ ...h, fuente: h.titulo, texto: fichaCorta(h.texto) }));
     const { uso } = await llm.responder(instrucciones, p.armarPedido(pregunta, paraIA), (parcial) => {
       if (textoRoto(parcial)) { roto = true; return false; }
       texto.innerHTML = citasConEnlaces(parcial, ids, n);
