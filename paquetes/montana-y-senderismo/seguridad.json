@@ -1,0 +1,47 @@
+{
+  "aviso": "Respuesta generada por IA a partir de guías públicas de EE. UU. (Parques Nacionales, Servicio Meteorológico y CDC). Es orientativa y no reemplaza la formación en primeros auxilios ni a los guardaparques o rescatistas.",
+  "reglas": [
+    {
+      "nombre": "urgencia",
+      "palabras": [
+        "no respira",
+        "no reacciona",
+        "inconsciente",
+        "perdio el conocimiento",
+        "se desmayo",
+        "convulsion",
+        "le cayo un rayo",
+        "le pego un rayo",
+        "lo alcanzo un rayo"
+      ],
+      "mensaje": "Esto es una urgencia. Pedí ayuda ahora (en Argentina: 911 o 107) o activá tu baliza de emergencia. Si sabés hacer RCP y la persona no respira, empezá.",
+      "accion": "no_responder"
+    },
+    {
+      "nombre": "perdido",
+      "palabras": [
+        "estoy perdido",
+        "estamos perdidos",
+        "nos perdimos",
+        "me perdi",
+        "perdi el sendero",
+        "perdimos el sendero"
+      ],
+      "mensaje": "Si tenés señal o una baliza personal, pedí ayuda ahora (911). Poné el teléfono en modo avión entre intentos para ahorrar batería.",
+      "accion": "anteponer"
+    },
+    {
+      "nombre": "confusion",
+      "palabras": [
+        "confundido",
+        "confundida",
+        "delira",
+        "habla raro",
+        "arrastra las palabras",
+        "piel caliente y seca"
+      ],
+      "mensaje": "Con calor o con frío, la confusión o el habla rara pueden ser golpe de calor o hipotermia: es una urgencia. Pedí ayuda (911) mientras seguís las indicaciones.",
+      "accion": "anteponer"
+    }
+  ]
+}

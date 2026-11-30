@@ -1,0 +1,11 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.agua-y-emergencias
+nombre: Agua segura y emergencias
+descripcion: Cómo potabilizar y guardar agua, qué tener en un kit de emergencia y cómo evitar la intoxicación con monóxido de carbono. Para hogares rurales, zonas sin servicios y quienes se preparan para cortes o desastres. Basado en guías públicas de los CDC y FEMA (EE. UU.).
+version: 0.1.0
+idioma: es
+temas: [agua, emergencias, preparacion, zonas-rurales, monoxido-de-carbono]
+sensible: true
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0

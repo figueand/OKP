@@ -178,6 +178,11 @@ Cada paquete fuente PUEDE incluir `preguntas.jsonl`, una pregunta de prueba por 
 ## Preguntas abiertas
 
 - ¿El umbral 0,82 sirve igual en inglés? Hay que calibrarlo con `preguntas.jsonl` en inglés.
+- **El umbral único no alcanza (medido el 30 de noviembre de 2026).** En entrenamiento general separa bien
+  (100 % de silencio correcto), pero en agua y emergencias y en montaña y senderismo hay preguntas del tema con
+  0,81 y ajenas con hasta 0,85: 71 % de silencio correcto. Opciones a medir: un umbral por paquete calibrado
+  con su `preguntas.jsonl` y guardado en el manifiesto; exigir que la búsqueda por palabras también encuentre
+  algo; o un modelo de embeddings que separe mejor.
 - ¿Cuánto mejora EmbeddingGemma frente a `multilingual-e5-small` en acierto@3? Medirlo con el paquete de
   entrenamiento.
 - ¿La frase de "sin información" debe ser fija por idioma o puede definirla cada paquete?

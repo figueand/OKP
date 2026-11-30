@@ -45,6 +45,8 @@ fichas.md ──► okp construir ──► paquete.okp ──► app en el celu
 | --- | --- | --- | --- |
 | [Guía de OKP](paquetes/okp-guia/) | 6 | Esta norma | Borrador |
 | [Entrenamiento general](paquetes/entrenamiento-general/) (sensible) | 22 | Directrices de la OMS 2020 y guías de actividad física de EE. UU. 2018 | Borrador |
+| [Agua segura y emergencias](paquetes/agua-y-emergencias/) (sensible) | 19 | CDC y FEMA (EE. UU., dominio público) | Borrador |
+| [Montaña y senderismo seguro](paquetes/montana-y-senderismo/) (sensible) | 18 | Parques Nacionales, Servicio Meteorológico y CDC (EE. UU., dominio público) | Borrador |
 
 ## Probarlo en 2 minutos
 

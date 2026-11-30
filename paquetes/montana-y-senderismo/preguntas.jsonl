@@ -1,0 +1,31 @@
+{"pregunta": "¿A quién le aviso antes de salir a la montaña y qué le digo?", "esperadas": ["ms-plan-aviso-001"]}
+{"pregunta": "¿A partir de qué altura me puede agarrar el mal de altura?", "esperadas": ["ms-plan-limites-001"]}
+{"pregunta": "¿Sirve el celular para pedir ayuda en el cerro?", "esperadas": ["ms-plan-clima-001"]}
+{"pregunta": "¿Cuánto tiempo tardo en subir comparado con bajar?", "esperadas": ["ms-plan-tiempo-001"]}
+{"pregunta": "¿A qué hora conviene emprender la vuelta?", "esperadas": ["ms-plan-tiempo-001"]}
+{"pregunta": "¿Qué tengo que llevar en la mochila para una caminata de un día?", "esperadas": ["ms-equipo-diez-001", "ms-equipo-diez-002"]}
+{"pregunta": "¿Es mejor linterna de mano o frontal?", "esperadas": ["ms-equipo-diez-001"]}
+{"pregunta": "¿Cuánta comida extra llevo por si me quedo a dormir afuera?", "esperadas": ["ms-equipo-diez-002"]}
+{"pregunta": "¿Puedo hacer el sendero en zapatillas o sandalias?", "esperadas": ["ms-equipo-calzado-001"]}
+{"pregunta": "¿Cómo sé si voy caminando demasiado rápido?", "esperadas": ["ms-sendero-ritmo-001"]}
+{"pregunta": "El arroyo viene crecido, ¿lo cruzo?", "esperadas": ["ms-sendero-rios-001"]}
+{"pregunta": "Empezó a tronar y estoy en la montaña, ¿qué hago?", "esperadas": ["ms-rayo-sin-refugio-001", "ms-rayo-refugio-001"]}
+{"pregunta": "¿La carpa me protege de los rayos?", "esperadas": ["ms-rayo-refugio-001", "ms-rayo-sin-refugio-001"]}
+{"pregunta": "¿Cuánto espero después del último trueno para volver a salir?", "esperadas": ["ms-rayo-refugio-001"]}
+{"pregunta": "Si vamos en grupo y hay tormenta eléctrica, ¿nos quedamos juntos?", "esperadas": ["ms-rayo-sin-refugio-001"]}
+{"pregunta": "Mi compañero tiembla mucho y está torpe después de mojarse, ¿qué le pasa?", "esperadas": ["ms-frio-hipotermia-001", "ms-frio-hipotermia-tratar-001"]}
+{"pregunta": "¿Cómo caliento a alguien con hipotermia?", "esperadas": ["ms-frio-hipotermia-tratar-001"]}
+{"pregunta": "¿Le puedo dar un trago de whisky para que entre en calor?", "esperadas": ["ms-frio-hipotermia-tratar-001"]}
+{"pregunta": "Tengo los dedos blancos y duros por el frío, ¿los froto?", "esperadas": ["ms-frio-congelamiento-001"]}
+{"pregunta": "¿Cómo me visto para caminar con frío?", "esperadas": ["ms-frio-ropa-001"]}
+{"pregunta": "¿Cómo distingo un golpe de calor?", "esperadas": ["ms-calor-golpe-001", "ms-calor-agotamiento-001"]}
+{"pregunta": "Mi amigo transpira mucho, tiene náuseas y le duele la cabeza por el sol, ¿qué hago?", "esperadas": ["ms-calor-agotamiento-001"]}
+{"pregunta": "Me dan calambres en las piernas con el calor, ¿tomo pastillas de sal?", "esperadas": ["ms-calor-calambres-001"]}
+{"pregunta": "¿Qué hago si la marea me deja atrapado en la costa?", "esperadas": ["ms-sendero-rios-001"]}
+{"pregunta": "¿Cómo potabilizo agua de un arroyo con lavandina?", "esperadas": []}
+{"pregunta": "¿Cómo se arma un currículum?", "esperadas": []}
+{"pregunta": "¿Qué remedio tomo para la presión alta?", "esperadas": []}
+{"pregunta": "¿Cómo se cocina un guiso de lentejas?", "esperadas": []}
+{"pregunta": "¿Cuántas series de sentadillas hago para fortalecer las piernas?", "esperadas": []}
+{"pregunta": "¿Cómo cambio el aceite del auto?", "esperadas": []}
+{"pregunta": "¿Cuál es la montaña más alta de Europa?", "esperadas": []}

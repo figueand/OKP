@@ -1,0 +1,11 @@
+# Metadatos del paquete fuente. Ver spec/okp-0.1.md, sección "Paquete fuente".
+id: org.okp.montana-y-senderismo
+nombre: Montaña y senderismo seguro
+descripcion: Cómo planificar una salida, qué llevar (los diez esenciales), qué hacer con tormentas eléctricas y cómo reconocer y atender la hipotermia, el congelamiento y el golpe de calor. Para senderistas, montañistas y quienes trabajan en lugares remotos. Basado en guías públicas del Servicio de Parques Nacionales, el Servicio Meteorológico y los CDC (EE. UU.).
+version: 0.1.0
+idioma: es
+temas: [montana, senderismo, seguridad, rayos, hipotermia, golpe-de-calor, zonas-remotas]
+sensible: true
+autores: ["figueand"]
+revisores: []
+licencia_contenido: CC-BY-SA-4.0

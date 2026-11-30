@@ -1,0 +1,31 @@
+{"pregunta": "Se inundó el barrio, ¿puedo tomar agua de la canilla?", "esperadas": ["ae-agua-cuando-001"]}
+{"pregunta": "¿Cuántos minutos hay que hervir el agua?", "esperadas": ["ae-agua-hervir-001"]}
+{"pregunta": "Vivo a 2500 metros, ¿cambia el tiempo de hervor?", "esperadas": ["ae-agua-hervir-001"]}
+{"pregunta": "El agua hervida tiene gusto feo, ¿qué hago?", "esperadas": ["ae-agua-hervir-001"]}
+{"pregunta": "¿Cuántas gotas de lavandina pongo por litro de agua?", "esperadas": ["ae-agua-lavandina-dosis-001", "ae-agua-lavandina-001"]}
+{"pregunta": "¿Cuánto tiempo espero después de poner cloro al agua?", "esperadas": ["ae-agua-lavandina-001", "ae-agua-lavandina-dosis-001"]}
+{"pregunta": "¿Sirve la lavandina con perfume para potabilizar?", "esperadas": ["ae-agua-lavandina-001"]}
+{"pregunta": "¿Las pastillas de yodo matan todos los parásitos?", "esperadas": ["ae-agua-pastillas-001"]}
+{"pregunta": "¿Un filtro portátil deja el agua lista para tomar?", "esperadas": ["ae-agua-filtro-001"]}
+{"pregunta": "¿Puedo desinfectar agua dejando botellas al sol?", "esperadas": ["ae-agua-sol-uv-001"]}
+{"pregunta": "¿Cómo destilo agua en casa?", "esperadas": ["ae-agua-destilar-001"]}
+{"pregunta": "El pozo se contaminó con gasoil, ¿si la hiervo se puede tomar?", "esperadas": ["ae-agua-quimicos-001"]}
+{"pregunta": "¿Cuántos litros de agua guardo por persona para una emergencia?", "esperadas": ["ae-guardar-cantidad-001"]}
+{"pregunta": "¿Cada cuánto cambio el agua que guardo en bidones?", "esperadas": ["ae-guardar-recipientes-001"]}
+{"pregunta": "¿Conviene racionar el agua durante una emergencia?", "esperadas": ["ae-guardar-consejos-001"]}
+{"pregunta": "¿Qué cosas pongo en una mochila de emergencia?", "esperadas": ["ae-kit-basico-001", "ae-kit-extra-001"]}
+{"pregunta": "¿Qué llevo en el kit si tengo un bebé y un perro?", "esperadas": ["ae-kit-extra-001"]}
+{"pregunta": "¿Cada cuánto reviso el kit de emergencia?", "esperadas": ["ae-kit-mantener-001"]}
+{"pregunta": "¿Cuáles son los síntomas de intoxicación con monóxido de carbono?", "esperadas": ["ae-co-sintomas-001"]}
+{"pregunta": "¿Puedo usar el grupo electrógeno en el garaje con la puerta abierta?", "esperadas": ["ae-co-generador-001", "ae-co-auto-001"]}
+{"pregunta": "¿A qué distancia de la casa pongo el generador?", "esperadas": ["ae-co-generador-001"]}
+{"pregunta": "¿Es peligroso calentar la casa con el horno a gas?", "esperadas": ["ae-co-hogar-001"]}
+{"pregunta": "¿Dónde pongo el detector de monóxido?", "esperadas": ["ae-co-hogar-001"]}
+{"pregunta": "¿Puedo dejar el auto en marcha dentro del garaje para que caliente?", "esperadas": ["ae-co-auto-001"]}
+{"pregunta": "¿Cómo se planta una huerta de lechugas?", "esperadas": []}
+{"pregunta": "¿Cuántos minutos de ejercicio por semana recomienda la OMS?", "esperadas": []}
+{"pregunta": "¿Cómo armo una carpa en la montaña?", "esperadas": []}
+{"pregunta": "¿Qué impuestos paga un monotributista?", "esperadas": []}
+{"pregunta": "¿Quién ganó el mundial de 1986?", "esperadas": []}
+{"pregunta": "¿Cómo configuro el wifi del celular?", "esperadas": []}
+{"pregunta": "¿Cómo hago pan casero?", "esperadas": []}
