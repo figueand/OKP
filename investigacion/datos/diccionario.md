@@ -1,0 +1,53 @@
+# Diccionario de datos / Data dictionary
+
+## telefonos.csv — una fila por envío / one row per submission
+
+Lo arma `scripts/importar.py`. Para analizar, la unidad es el teléfono (`id_prueba`), no la fila.
+
+| Columna | Qué es / What it is | Valores |
+| --- | --- | --- |
+| fuente | De dónde vino / source | `github`, `reddit` (carpeta en `crudos/`) |
+| ref | Issue o archivo de origen | `#12`, `r-rag-2026-12-03.txt` |
+| fecha | Día de la prueba / test date | AAAA-MM-DD |
+| version_app | Commit de la app | `abc1234` |
+| id_prueba | Número al azar del navegador / random browser id | 8 letras y números |
+| telefono | Modelo del teléfono / phone model | texto; vacío si no se sabe |
+| sistema | Sistema y versión / OS | `Android 14` |
+| navegador | Navegador y versión / browser | texto |
+| familia_navegador | Navegador agrupado | `chrome`, `samsung`, `firefox`, `edge`, `opera`, `brave`, `safari`, `otro` |
+| memoria_gb | Memoria según el navegador (redondeada, máx. 8) / RAM | número |
+| nucleos | Núcleos del procesador / CPU cores | número |
+| gpu | Placa de video según WebGPU | texto, o `sin WebGPU` |
+| gpu_f16 | Soporta 16 bits / shader-f16 | 1, 0, vacío |
+| gpu_buffer_mb | Tamaño máximo de memoria de la placa por bloque | número |
+| modo | Modo al enviar / mode | `ia`, `busqueda` |
+| modelo_ia | Última IA probada (id de WebLLM) | texto |
+| familia_ia | IA agrupada | `llama-3.2-1b`, `qwen2.5-1.5b`, `gemma-3-1b`, `ninguna` |
+| carga | Resultado de la carga / load outcome | `ok`, `error`, `traba` (freeze), `sin_dato` |
+| segundos_carga | Segundos que tardó en cargar | número |
+| respuestas | Respuestas de la IA medidas | número |
+| tokens_s | Mediana de tokens por segundo / median decode tokens/s | número |
+| ttft_s | Mediana de segundos hasta la primera palabra | número |
+| ilegibles | Respuestas cortadas por texto roto / garbled | número |
+| busqueda_ms | Mediana de milisegundos por búsqueda | número |
+| comentario | Lo que escribió la persona | texto |
+
+## busqueda.csv — una fila por pregunta de prueba y corrida / one row per test question and run
+
+Lo arma `scripts/busqueda.py`. Cada corrida agrega filas con su fecha y commit.
+
+| Columna | Qué es |
+| --- | --- |
+| fecha, commit | Cuándo y con qué versión se midió |
+| paquete, version_paquete | Paquete medido |
+| modelo_embeddings, umbral, k | Configuración de la búsqueda |
+| pregunta | Texto de la pregunta |
+| fuera_de_tema | 1 si la respuesta correcta es "no tengo información" |
+| esperadas, obtenidas | Fichas esperadas y devueltas, separadas por `|` |
+| similitud | Similitud más alta con cualquier ficha |
+| correcta | 1 si acertó (o se calló bien) |
+
+## crudos/
+
+Texto tal como lo pegó la gente (por ejemplo, comentarios de Reddit). Un archivo por hilo:
+`crudos/reddit/r-<subreddit>-<fecha>.txt`. No se edita: si un dato está mal, se corrige en el análisis y se anota.

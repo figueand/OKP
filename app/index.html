@@ -64,7 +64,23 @@
     </section>
   </main>
 
+  <dialog id="dialogo-resultado" class="dialogo" aria-labelledby="titulo-resultado">
+    <h2 id="titulo-resultado">¿Cómo anduvo en tu teléfono?</h2>
+    <p>Nos ayuda a saber en qué teléfonos funciona la IA sin internet. Este texto tiene el modelo de tu teléfono, el navegador y los tiempos. <strong>No tiene tus preguntas ni nada personal.</strong> No se envía solo: copialo y pegalo donde quieras.</p>
+    <p class="nota">Helps us learn which phones can run offline AI. No questions, nothing personal. Nothing is sent automatically.</p>
+    <label for="texto-resultado" class="solo-lectores">Resultado</label>
+    <textarea id="texto-resultado" rows="13" readonly></textarea>
+    <p>Si el teléfono no muestra su modelo, escribilo en la línea «Teléfono». Si se trabó, contalo en «Comentario».</p>
+    <div class="botones-dialogo">
+      <button id="copiar-resultado" class="boton-principal" type="button">Copiar</button>
+      <a id="issue-resultado" class="boton-chico" target="_blank" rel="noopener">Abrir en GitHub</a>
+      <button id="cerrar-resultado" class="boton-chico" type="button">Cerrar</button>
+    </div>
+    <p id="copiado" class="nota" role="status"></p>
+  </dialog>
+
   <footer class="pie">
+    <p><button id="abrir-resultado" class="boton-chico" type="button">Contar cómo anduvo en mi teléfono</button></p>
     <a href="https://github.com/figueand/OKP">Proyecto libre OKP</a> · código Apache 2.0 · paquetes CC BY-SA 4.0
   </footer>
   <script type="module" src="./src/main.js"></script>

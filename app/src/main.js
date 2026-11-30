@@ -1,6 +1,7 @@
 import { Paquete, evaluarSeguridad, textoRoto } from './okp.js';
 import * as embeddings from './embeddings.js';
 import * as llm from './llm.js';
+import * as prueba from './prueba.js';
 
 const $ = (id) => document.getElementById(id);
 const CONFIG = 'okp-config';
@@ -210,16 +211,21 @@ async function preparar({ automatico = false } = {}) {
     estado.avisoModelo = '';
     if (estado.modelo) {
       progreso(0.3, 'Paso 3 de 3 · Preparando la IA…');
+      prueba.iaCargando(estado.modelo);
+      const inicio = performance.now();
       try {
         await llm.cargar(estado.modelo, (f, texto) =>
           progreso(0.3 + 0.7 * f, `Paso 3 de 3 · ${texto.replace(/Fetching param cache\[(\d+)\/(\d+)\]/, 'Descargando la IA, parte $1 de $2').slice(0, 120)}`));
+        prueba.iaLista((performance.now() - inicio) / 1000);
       } catch (err) {
+        prueba.iaFallo(err.message);
         // Si la IA no arranca en este teléfono, la app sigue en modo búsqueda en vez de quedar trabada.
         console.error(err);
         estado.modelo = null;
         estado.avisoModelo = `La IA no pudo arrancar en este teléfono (${err.message}). Seguís en modo búsqueda.`;
       }
     }
+    if (!estado.modelo) prueba.sinIA();
     progreso(1, 'Listo. Ya podés usarlo sin internet.');
     estado.archivo = archivo;
     guardarConfig({ paquete: archivo, modelo });
@@ -362,8 +368,10 @@ async function preguntar(pregunta) {
       return;
     }
     caja.innerHTML = `${avisos}<p class="texto escribiendo">Buscando en las fichas…</p>`;
+    const t0 = performance.now();
     const vector = await estado.buscar(pregunta);
     const hallazgos = p.buscar(pregunta, vector, { k: 3 });
+    prueba.busqueda(performance.now() - t0);
     if (!hallazgos.length) {
       const otro = await buscarEnOtros(pregunta, vector);
       if (!otro) {
@@ -391,10 +399,12 @@ async function preguntar(pregunta) {
     const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();
     const texto = caja.querySelector('.texto');
     let roto = false;
-    await llm.responder(instrucciones, p.armarPedido(pregunta, hallazgos), (parcial) => {
+    prueba.respondiendo();
+    const { uso } = await llm.responder(instrucciones, p.armarPedido(pregunta, hallazgos), (parcial) => {
       if (textoRoto(parcial)) { roto = true; return false; }
       texto.innerHTML = citasConEnlaces(parcial, ids, n);
     });
+    prueba.respuesta(uso, roto);
     if (roto) {
       // La IA escribió texto ilegible: se descarta y se muestran las fichas, como en el modo búsqueda.
       caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono escribió una respuesta ilegible y la corté. Estas son las fichas que encontró. Si vuelve a pasar, tocá «Cambiar» y elegí otra IA o el modo búsqueda.</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
@@ -409,6 +419,28 @@ async function preguntar(pregunta) {
     $('enviar').disabled = false;
   }
 }
+
+// ---------- Contar cómo anduvo en este teléfono ----------
+const REPO = 'https://github.com/figueand/OKP';
+$('abrir-resultado').addEventListener('click', async () => {
+  const texto = await prueba.informe();
+  $('texto-resultado').value = texto;
+  $('issue-resultado').href = `${REPO}/issues/new?template=resultado-telefono.md&labels=resultado-telefono`
+    + `&title=${encodeURIComponent('Resultado: ' + (texto.match(/Phone: ([^(\n].*)/)?.[1] || 'mi teléfono'))}`
+    + `&body=${encodeURIComponent('```\n' + texto + '\n```')}`;
+  $('copiado').textContent = '';
+  $('dialogo-resultado').showModal();
+});
+$('copiar-resultado').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('texto-resultado').value);
+  } catch {
+    $('texto-resultado').select();
+    document.execCommand('copy');
+  }
+  $('copiado').textContent = 'Copiado. Pegalo en Reddit o en GitHub.';
+});
+$('cerrar-resultado').addEventListener('click', () => $('dialogo-resultado').close());
 
 // ---------- Inicio ----------
 mostrarConexion();

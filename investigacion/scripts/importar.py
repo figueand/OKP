@@ -1,0 +1,144 @@
+"""Junta los resultados de teléfonos en datos/telefonos.csv.
+
+Fuentes:
+  1. Issues de GitHub con la etiqueta `resultado-telefono` (necesita `gh`).
+  2. Archivos de texto en datos/crudos/ (por ejemplo, comentarios de Reddit copiados a mano).
+     Un archivo puede tener varios resultados: cada uno empieza con "OKP · resultado".
+
+Uso:  python3 investigacion/scripts/importar.py [--sin-github]
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+SALIDA = RAIZ / "datos" / "telefonos.csv"
+COLUMNAS = [
+    "fuente", "ref", "fecha", "version_app", "id_prueba", "telefono", "sistema", "navegador", "familia_navegador",
+    "memoria_gb", "nucleos", "gpu", "gpu_f16", "gpu_buffer_mb", "modo", "modelo_ia", "familia_ia",
+    "carga", "segundos_carga", "respuestas", "tokens_s", "ttft_s", "ilegibles", "busqueda_ms", "comentario",
+]
+
+
+def campo(texto: str, etiqueta: str) -> str:
+    m = re.search(rf"^\s*-\s*{re.escape(etiqueta)}[^:\n]*:[ \t]*(.*)$", texto, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def numero(patron: str, texto: str):
+    m = re.search(patron, texto)
+    return float(m.group(1).replace(",", ".")) if m else None
+
+
+def clasificar_carga(t: str) -> str:
+    t = t.lower()
+    if t.startswith("cargó bien"):
+        return "ok"
+    if "no arrancó" in t:
+        return "error"
+    if "no terminó" in t or "se cortó" in t:
+        return "traba"
+    return "sin_dato"
+
+
+def familia_navegador(n: str) -> str:
+    n = n.lower()
+    for f in ("samsung", "firefox", "edge", "opera", "brave", "safari", "chrome", "chromium"):
+        if f in n:
+            return f
+    return "otro"
+
+
+def familia_ia(m: str) -> str:
+    m = m.lower()
+    if "llama-3.2-1b" in m:
+        return "llama-3.2-1b"
+    if "qwen2.5-1.5b" in m:
+        return "qwen2.5-1.5b"
+    if "gemma" in m:
+        return "gemma-3-1b"
+    return "ninguna"
+
+
+def analizar_bloque(texto: str, fuente: str, ref: str) -> dict:
+    tel = campo(texto, "Teléfono")
+    if tel.startswith("("):
+        tel = ""
+    mem = campo(texto, "Memoria")
+    gpu_linea = campo(texto, "GPU")
+    resp = campo(texto, "Respuestas")
+    ver = campo(texto, "Versión")
+    carga = campo(texto, "Carga")
+    modelo = campo(texto, "Última IA probada")
+    navegador = campo(texto, "Navegador")
+    f16 = re.search(r"f16: (sí|no)", gpu_linea)
+    return {
+        "fuente": fuente, "ref": ref,
+        "fecha": campo(texto, "Fecha"),
+        "version_app": ver.split("·")[0].strip(),
+        "id_prueba": (re.search(r"id (\w+)", ver) or [None, ""])[1],
+        "telefono": tel, "sistema": campo(texto, "Sistema"), "navegador": navegador,
+        "familia_navegador": familia_navegador(navegador),
+        "memoria_gb": numero(r"([\d.,]+) GB", mem), "nucleos": numero(r"cores: (\d+)", mem),
+        "gpu": gpu_linea.split(" · f16")[0], "gpu_f16": {"sí": 1, "no": 0}.get(f16.group(1)) if f16 else None,
+        "gpu_buffer_mb": numero(r"buffer (\d+)", gpu_linea),
+        "modo": "ia" if campo(texto, "Modo ahora").startswith("IA") else "busqueda",
+        "modelo_ia": modelo, "familia_ia": familia_ia(modelo),
+        "carga": clasificar_carga(carga), "segundos_carga": numero(r"\((\d+) s\)", carga),
+        "respuestas": numero(r"^(\d+)", resp) or 0, "tokens_s": numero(r"tokens/s: ([\d.]+)", resp),
+        "ttft_s": numero(r"first token: ([\d.]+)", resp), "ilegibles": numero(r"garbled: (\d+)", resp),
+        "busqueda_ms": numero(r"(\d+) ms", campo(texto, "Búsqueda")),
+        "comentario": campo(texto, "Comentario"),
+    }
+
+
+def bloques(texto: str):
+    partes = re.split(r"(?=OKP · resultado)", texto)
+    return [p for p in partes if p.startswith("OKP · resultado")]
+
+
+def desde_github() -> list[dict]:
+    salida = subprocess.run(
+        ["gh", "issue", "list", "--label", "resultado-telefono", "--state", "all", "--limit", "1000",
+         "--json", "number,body,comments"], capture_output=True, text=True, check=True).stdout
+    filas = []
+    for issue in json.loads(salida):
+        textos = [issue["body"]] + [c["body"] for c in issue.get("comments", [])]
+        for t in textos:
+            filas += [analizar_bloque(b, "github", f"#{issue['number']}") for b in bloques(t)]
+    return filas
+
+
+def desde_crudos() -> list[dict]:
+    filas = []
+    for f in sorted((RAIZ / "datos" / "crudos").rglob("*.txt")):
+        filas += [analizar_bloque(b, f.parent.name, f.name) for b in bloques(f.read_text(encoding="utf-8"))]
+    return filas
+
+
+def main() -> int:
+    filas = desde_crudos()
+    if "--sin-github" not in sys.argv:
+        filas += desde_github()
+    # El mismo texto pegado dos veces (mismo id y mismo contenido) se cuenta una vez.
+    vistos, unicas = set(), []
+    for f in filas:
+        clave = tuple(v for k, v in f.items() if k not in ("fuente", "ref"))
+        if clave not in vistos:
+            vistos.add(clave)
+            unicas.append(f)
+    with SALIDA.open("w", newline="", encoding="utf-8") as s:
+        w = csv.DictWriter(s, fieldnames=COLUMNAS)
+        w.writeheader()
+        w.writerows(unicas)
+    print(f"{len(unicas)} resultados ({len(filas) - len(unicas)} repetidos) → {SALIDA.relative_to(RAIZ.parent)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

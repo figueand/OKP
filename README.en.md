@@ -54,6 +54,13 @@ For a real pack with the spec's embedding model (`intfloat/multilingual-e5-small
 - [`.claude/skills/crear-paquete-okp/`](.claude/skills/crear-paquete-okp/) — Claude Code skill to create packs
 - [`docs/`](docs/) — [roadmap](docs/hoja-de-ruta.md) and [proposals (RFCs)](docs/rfc/), e.g. [nearby phone network](docs/rfc/0001-red-de-telefonos.md): phones sharing packs and compute offline
 
+## Research: which phones can run it?
+
+An open, prospective study of which phones and browsers can run offline AI, and how that changes over time. Try
+the [demo](https://figueand.github.io/OKP/), tap «Contar cómo anduvo en mi teléfono» (tell how it went) and paste
+the text in an [issue](https://github.com/figueand/OKP/issues/new?template=resultado-telefono.md). No personal data
+is collected. Protocol and data in [investigacion/](investigacion/protocol.en.md).
+
 ## Get involved
 
 Comment on the spec, create a pack on a topic you know, review packs in your professional field, build a
