@@ -55,3 +55,12 @@ test('reglas de seguridad sin depender del modelo', async () => {
   assert.equal(evaluarSeguridad('¿cuántas repeticiones?', seguridad).mensajes.length, 0);
   assert.equal(normalizar('Opresión  EN el pecho'), 'opresion en el pecho');
 });
+
+test('detecta la respuesta rota de la IA (palabras en muchos alfabetos)', async () => {
+  const { textoRoto } = await import('../src/okp.js');
+  const roto = "'דipin Đế स्क्रब احد直し BED पुष् ngũaborasi அகற்ற Ds monolithic solltest rythme MaysOutOfBounds municip lineup ఎలాంటి काउंसिल obслуживания";
+  assert.equal(textoRoto(roto), true);
+  assert.equal(textoRoto('Los adultos necesitan ejercicios de fuerza al menos dos días por semana [eg-fuerza-cuanto-001].'), false);
+  assert.equal(textoRoto('Adults need muscle-strengthening activities on 2 or more days a week.'), false);
+  assert.equal(textoRoto('corto'), false);
+});

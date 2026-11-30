@@ -1,13 +1,16 @@
 // Modelo de lenguaje local con WebLLM (WebGPU). Corre en un worker para no trabar la pantalla.
-import { CreateWebWorkerMLCEngine, hasModelInCache } from '@mlc-ai/web-llm';
+import { CreateWebWorkerMLCEngine, hasModelInCache, deleteModelAllInfoInCache } from '@mlc-ai/web-llm';
 
 // Cada opción tiene una versión con números de 16 bits (más chica) y otra de 32 bits para las placas
 // de video que no soportan 16 bits (algunos celulares y navegadores).
 const OPCIONES = [
   {
     clave: 'liviano', nombre: 'Liviano',
-    f16: { id: 'gemma3-1b-it-q4f16_1-MLC', detalle: 'Gemma 3 1B · unos 700 MB · para la mayoría de los celulares' },
+    // Antes era Gemma 3 1B, que solo existe en 16 bits y en algunos celulares da texto ilegible
+    // (los números se desbordan). Llama 3.2 1B no tiene ese problema.
+    f16: { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', detalle: 'Llama 3.2 1B · unos 900 MB · para la mayoría de los celulares' },
     f32: { id: 'Llama-3.2-1B-Instruct-q4f32_1-MLC', detalle: 'Llama 3.2 1B · unos 1,1 GB · versión compatible con tu teléfono' },
+    antiguos: ['gemma3-1b-it-q4f16_1-MLC'],
   },
   {
     clave: 'mejor', nombre: 'Mejor',
@@ -38,7 +41,7 @@ export async function hayWebGPU() {
 
 /** Nombre corto para mostrar de un id guardado (sirve con cualquiera de las dos versiones). */
 export function nombreDe(id) {
-  for (const o of OPCIONES) if (o.f16.id === id || o.f32.id === id) return o.nombre;
+  for (const o of OPCIONES) if (o.f16.id === id || o.f32.id === id || o.antiguos?.includes(id)) return o.nombre;
   return id;
 }
 
@@ -52,6 +55,10 @@ let motorId = null;
 export async function cargar(id, alProgreso = () => {}) {
   if (motor && motorId === id) return motor;
   if (motor) await motor.unload();
+  // Borra modelos que la app ya no usa, para liberar espacio en el teléfono.
+  for (const viejo of OPCIONES.flatMap((o) => o.antiguos || [])) {
+    try { if (await hasModelInCache(viejo)) await deleteModelAllInfoInCache(viejo); } catch { /* sigue igual */ }
+  }
   const worker = new Worker(new URL('./llm-worker.js', import.meta.url), { type: 'module' });
   motor = await CreateWebWorkerMLCEngine(worker, id, {
     initProgressCallback: (r) => alProgreso(r.progress, r.text),
@@ -60,7 +67,7 @@ export async function cargar(id, alProgreso = () => {}) {
   return motor;
 }
 
-/** Pide la respuesta y la va entregando de a pedazos. */
+/** Pide la respuesta y la va entregando de a pedazos. Si `alPedazo` devuelve false, corta la respuesta. */
 export async function responder(instrucciones, pedido, alPedazo) {
   // Las instrucciones van en el mensaje del usuario: algunos modelos (Gemma) no aceptan rol de sistema.
   const flujo = await motor.chat.completions.create({
@@ -70,7 +77,10 @@ export async function responder(instrucciones, pedido, alPedazo) {
   let texto = '';
   for await (const parte of flujo) {
     texto += parte.choices[0]?.delta?.content || '';
-    alPedazo(texto);
+    if (alPedazo(texto) === false) {
+      await motor.interruptGenerate();
+      break;
+    }
   }
   return texto;
 }
