@@ -48,6 +48,9 @@ def telefonos(salida: list[str]):
         return
     d = pd.read_csv(ruta, dtype={'telefono': str, 'id_prueba': str, 'comentario': str, 'primer_resultado': str})
     d["id_prueba"] = d["id_prueba"].fillna(d["ref"])
+    autor = d[d.get("del_autor", 0) == 1] if "del_autor" in d else d.iloc[0:0]
+    d = d[d["del_autor"] != 1] if "del_autor" in d else d
+    salida.append(f"_Resultados del autor (no se suman, protocolo sección 6): {len(autor)}._\n")
     d = d.sort_values("fecha")
     # Unidad de análisis: la instalación (teléfono + navegador, id_prueba). Por instalación y modelo, vale el último
     # envío, que trae el resultado del primer intento (principal) y el del último (secundario).

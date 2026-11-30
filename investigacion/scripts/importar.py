@@ -1,7 +1,8 @@
 """Junta los resultados de teléfonos en datos/telefonos.csv.
 
 Fuentes:
-  1. Issues de GitHub con la etiqueta `resultado-telefono` (necesita `gh`).
+  1. Issues de GitHub con la etiqueta `resultado-telefono` y respuestas a las discusiones de GitHub que traen un
+     resultado (necesita `gh`).
   2. Archivos de texto en datos/crudos/ (por ejemplo, comentarios de Reddit copiados a mano).
      Un archivo puede tener varios resultados: cada uno empieza con "OKP · resultado".
      Privacidad: pegar SOLO el bloque del resultado, sin el nombre de usuario ni el resto del comentario.
@@ -19,8 +20,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 SALIDA = RAIZ / "datos" / "telefonos.csv"
+AUTOR = "figueand"  # los resultados del autor se marcan y se informan aparte (protocolo, sección 6)
 COLUMNAS = [
-    "fuente", "ref", "fecha", "version_app", "id_prueba", "telefono", "sistema", "navegador", "familia_navegador",
+    "fuente", "ref", "del_autor", "fecha", "version_app", "id_prueba", "telefono", "sistema", "navegador", "familia_navegador",
     "memoria_gb", "nucleos", "gpu", "gpu_f16", "gpu_buffer_mb", "modo", "modelo_ia", "familia_ia",
     "carga", "segundos_carga", "intentos", "primer_resultado", "pestana_oculta",
     "std_tokens_s", "std_ttft_s", "std_prefill_s", "bateria_pct", "cargando", "prep_reinicio", "prep_apps", "prep_ahorro", "libre_gb", "respuestas", "tokens_s", "ttft_s", "ilegibles", "busqueda_ms", "comentario",
@@ -43,6 +45,8 @@ def clasificar_carga(t: str) -> str:
         return "ok"
     if "no arrancó" in t:
         return "error"
+    if t.startswith("respondiendo") or t.startswith("cargando"):
+        return "en_curso"  # el reporte se copió con la IA trabajando: no se sabe cómo terminó
     if "interrumpida" in t or "no terminó" in t or "se cortó" in t:
         return "interrumpida"
     return "sin_dato"
@@ -67,7 +71,7 @@ def familia_ia(m: str) -> str:
     return "ninguna"
 
 
-def analizar_bloque(texto: str, fuente: str, ref: str) -> dict:
+def analizar_bloque(texto: str, fuente: str, ref: str, autor: str = "") -> dict:
     tel = campo(texto, "Teléfono")
     if tel.startswith("("):
         tel = ""
@@ -85,7 +89,7 @@ def analizar_bloque(texto: str, fuente: str, ref: str) -> dict:
     prep = campo(texto, "Preparación")
     si = lambda clave: (None if not prep or prep == "-" else (1 if re.search(clave + r": sí", prep) else 0))
     return {
-        "fuente": fuente, "ref": ref,
+        "fuente": fuente, "ref": ref, "del_autor": int(autor == AUTOR),
         "fecha": campo(texto, "Fecha"),
         "version_app": ver.split("·")[0].strip(),
         "id_prueba": (re.search(r"id (\w+)", ver) or [None, ""])[1],
@@ -120,12 +124,19 @@ def bloques(texto: str):
 def desde_github() -> list[dict]:
     salida = subprocess.run(
         ["gh", "issue", "list", "--label", "resultado-telefono", "--state", "all", "--limit", "1000",
-         "--json", "number,body,comments"], capture_output=True, text=True, check=True).stdout
+         "--json", "number,body,author,comments"], capture_output=True, text=True, check=True).stdout
     filas = []
     for issue in json.loads(salida):
-        textos = [issue["body"]] + [c["body"] for c in issue.get("comments", [])]
-        for t in textos:
-            filas += [analizar_bloque(b, "github", f"#{issue['number']}") for b in bloques(t)]
+        textos = [(issue["body"], issue["author"]["login"])] + [(c["body"], c["author"]["login"]) for c in issue.get("comments", [])]
+        for t, quien in textos:
+            filas += [analizar_bloque(b, "github", f"#{issue['number']}", quien) for b in bloques(t)]
+    consulta = ('query($c:String){repository(owner:"figueand",name:"OKP"){discussions(first:50){nodes{number '
+                'comments(first:100,after:$c){nodes{body author{login}}}}}}}')
+    salida = subprocess.run(["gh", "api", "graphql", "-f", f"query={consulta}"], capture_output=True, text=True, check=True).stdout
+    for d in json.loads(salida)["data"]["repository"]["discussions"]["nodes"]:
+        for c in d["comments"]["nodes"]:
+            filas += [analizar_bloque(b, "github-discusion", f"D{d['number']}", (c.get("author") or {}).get("login", ""))
+                      for b in bloques(c["body"])]
     return filas
 
 
@@ -143,7 +154,7 @@ def main() -> int:
     # El mismo texto pegado dos veces (mismo id y mismo contenido) se cuenta una vez.
     vistos, unicas = set(), []
     for f in filas:
-        clave = tuple(v for k, v in f.items() if k not in ("fuente", "ref"))
+        clave = tuple(v for k, v in f.items() if k not in ("fuente", "ref", "del_autor"))
         if clave not in vistos:
             vistos.add(clave)
             unicas.append(f)

@@ -149,7 +149,7 @@ export async function informe() {
     `- GPU: ${e.gpu}${e.gpu_f16 !== undefined ? ` · f16: ${e.gpu_f16 ? 'sí/yes' : 'no'} · buffer ${e.gpu_buffer_mb} MB` : ''}`,
     `- Modo ahora / Current mode: ${r.modo === 'IA' ? 'IA' : r.modo ? 'solo búsqueda / search only' : '-'}`,
     `- Última IA probada / Last model tried: ${ia.id}`,
-    `- Carga / Load: ${ia.estado}${ia.segundos_carga ? ` (${ia.segundos_carga} s)` : ''}`,
+    `- Carga / Load: ${{ respondiendo: 'respondiendo ahora, sin terminar / answering now, not finished', cargando: 'cargando ahora / loading now' }[ia.estado] || ia.estado}${ia.segundos_carga ? ` (${ia.segundos_carga} s)` : ''}`,
     `- Intentos / Attempts: ${ia.intentos ?? '-'} · primero / first: ${ia.primero || '-'} · pestaña oculta / tab hidden: ${ia.oculta ? 'sí/yes' : 'no'}`,
     `- Prueba estándar / Standard test: ${r.estandar ? `${r.estandar.tps} tokens/s · 1.ª palabra / first token: ${r.estandar.ttft} s · lectura / prefill: ${r.estandar.prefill} tokens/s` : '-'}`,
     `- Respuestas / Answers: ${rs.length}${rs.length ? ` · tokens/s: ${mediana(rs.map((x) => x.tps)) ?? '-'} · 1.ª palabra / first token: ${mediana(rs.map((x) => x.ttft)) ?? '-'} s · ilegibles / garbled: ${rs.filter((x) => x.roto).length}` : ''}`,

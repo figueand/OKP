@@ -7,7 +7,8 @@ Lo arma `scripts/importar.py`. Para analizar, la unidad es el teléfono (`id_pru
 | Columna | Qué es / What it is | Valores |
 | --- | --- | --- |
 | fuente | De dónde vino / source | `github`, `reddit` (carpeta en `crudos/`) |
-| ref | Issue o archivo de origen | `#12`, `r-rag-2026-12-03.txt` |
+| ref | Issue, discusión o archivo de origen | `#12`, `D18`, `r-rag-2026-12-03.txt` |
+| del_autor | 1 si lo mandó el autor del estudio (se informa aparte) | 1, 0 |
 | fecha | Día de la prueba / test date | AAAA-MM-DD |
 | version_app | Commit de la app | `abc1234` |
 | id_prueba | Número al azar del navegador / random browser id | 8 letras y números |
@@ -23,7 +24,7 @@ Lo arma `scripts/importar.py`. Para analizar, la unidad es el teléfono (`id_pru
 | modo | Modo al enviar / mode | `ia`, `busqueda` |
 | modelo_ia | Última IA probada (id de WebLLM) | texto |
 | familia_ia | IA agrupada | `llama-3.2-1b`, `qwen2.5-1.5b`, `gemma-3-1b`, `ninguna` |
-| carga | Resultado del último intento / last-attempt load outcome | `ok`, `error`, `interrumpida` (interrupted), `sin_dato` |
+| carga | Resultado del último intento / last-attempt load outcome | `ok`, `error`, `interrumpida` (interrupted), `en_curso` (el reporte se copió con la IA trabajando), `sin_dato` |
 | intentos | Intentos de carga con ese modelo / attempts | número |
 | primer_resultado | Resultado del primer intento / first-attempt outcome | como `carga` |
 | pestana_oculta | La pestaña quedó oculta con la IA trabajando / tab hidden | 1, 0 |
