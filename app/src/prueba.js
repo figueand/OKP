@@ -97,13 +97,14 @@ export function respondiendo() {
   guardar(r);
 }
 /** Al terminar una respuesta. `uso` es usage.extra de WebLLM (puede faltar). */
-export function respuesta(uso, roto) {
+export function respuesta(uso, roto, nego = false) {
   if (!r.ia || r.modo !== 'IA') return;
   r.ia.estado = 'cargó bien';
   r.respuestas = [...(r.respuestas || []), {
     tps: uso?.decode_tokens_per_s ? +uso.decode_tokens_per_s.toFixed(1) : null,
     ttft: uso?.time_to_first_token_s ? +uso.time_to_first_token_s.toFixed(1) : null,
     roto: !!roto,
+    nego: !!nego,
   }].slice(-20);
   guardar(r);
 }
@@ -152,7 +153,7 @@ export async function informe() {
     `- Carga / Load: ${{ respondiendo: 'respondiendo ahora, sin terminar / answering now, not finished', cargando: 'cargando ahora / loading now' }[ia.estado] || ia.estado}${ia.segundos_carga ? ` (${ia.segundos_carga} s)` : ''}`,
     `- Intentos / Attempts: ${ia.intentos ?? '-'} · primero / first: ${ia.primero || '-'} · pestaña oculta / tab hidden: ${ia.oculta ? 'sí/yes' : 'no'}`,
     `- Prueba estándar / Standard test: ${r.estandar ? `${r.estandar.tps} tokens/s · 1.ª palabra / first token: ${r.estandar.ttft} s · lectura / prefill: ${r.estandar.prefill} tokens/s` : '-'}`,
-    `- Respuestas / Answers: ${rs.length}${rs.length ? ` · tokens/s: ${mediana(rs.map((x) => x.tps)) ?? '-'} · 1.ª palabra / first token: ${mediana(rs.map((x) => x.ttft)) ?? '-'} s · ilegibles / garbled: ${rs.filter((x) => x.roto).length}` : ''}`,
+    `- Respuestas / Answers: ${rs.length}${rs.length ? ` · tokens/s: ${mediana(rs.map((x) => x.tps)) ?? '-'} · 1.ª palabra / first token: ${mediana(rs.map((x) => x.ttft)) ?? '-'} s · ilegibles / garbled: ${rs.filter((x) => x.roto).length} · «no tengo información» con fichas / false refusals: ${rs.filter((x) => x.nego).length}` : ''}`,
     `- Búsqueda / Search: ${r.busquedas?.length ? `${mediana(r.busquedas)} ms` : '-'}`,
     `- Batería / Battery: ${e.bateria || '-'}`,
     `- Preparación / Prep: ${r.preparacion ? `reinició / restarted: ${r.preparacion.reinicio ? 'sí/yes' : 'no'} · cerró apps / closed apps: ${r.preparacion.apps ? 'sí/yes' : 'no'} · ahorro apagado / saver off: ${r.preparacion.ahorro ? 'sí/yes' : 'no'} · libre / free: ${r.preparacion.libre_gb ?? '-'} GB` : '-'}`,
