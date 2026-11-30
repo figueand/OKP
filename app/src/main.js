@@ -134,6 +134,44 @@ async function bytesDelPaquete(archivo) {
   return new Uint8Array(await r.arrayBuffer());
 }
 
+// ---------- Pantalla prendida durante la descarga ----------
+// Si la pantalla se apaga o se cambia de app, el celular puede pausar la descarga.
+let bloqueoPantalla = null;
+let descargando = false;
+
+async function pedirPantallaPrendida() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+      bloqueoPantalla = await navigator.wakeLock.request('screen');
+      return true;
+    }
+  } catch (err) {
+    console.warn('No se pudo mantener la pantalla prendida:', err);
+  }
+  return false;
+}
+
+async function empezarDescarga() {
+  descargando = true;
+  const ok = await pedirPantallaPrendida();
+  $('aviso-pantalla').textContent = ok
+    ? 'La pantalla queda prendida mientras descarga. No cambies de app hasta que termine.'
+    : 'Dejá la pantalla prendida y no cambies de app hasta que termine: si no, la descarga se puede pausar.';
+  $('aviso-pantalla').hidden = false;
+}
+
+function terminarDescarga() {
+  descargando = false;
+  $('aviso-pantalla').hidden = true;
+  bloqueoPantalla?.release().catch(() => {});
+  bloqueoPantalla = null;
+}
+
+// El celular suelta el bloqueo al cambiar de app: se vuelve a pedir al regresar.
+document.addEventListener('visibilitychange', () => {
+  if (descargando && document.visibilityState === 'visible') pedirPantallaPrendida();
+});
+
 async function preparar({ automatico = false } = {}) {
   const archivo = automatico ? leerConfig().paquete : document.querySelector('input[name=paquete]:checked')?.value;
   let modelo = automatico ? leerConfig().modelo : document.querySelector('input[name=modelo]:checked')?.value;
@@ -145,6 +183,7 @@ async function preparar({ automatico = false } = {}) {
   if (!archivo) return mostrarError('Elegí un tema.');
   mostrarError('');
   $('preparar').disabled = true;
+  await empezarDescarga();
   try {
     progreso(0.02, 'Paso 1 de 3 · Abriendo el paquete…');
     estado.paquete = await Paquete.abrir(await bytesDelPaquete(archivo));
@@ -176,6 +215,7 @@ async function preparar({ automatico = false } = {}) {
     mostrarError(`No se pudo preparar: ${err.message}`);
     if (automatico) { await armarPreparar(); mostrar('preparar'); }
   } finally {
+    terminarDescarga();
     $('preparar').disabled = false;
   }
 }

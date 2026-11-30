@@ -84,6 +84,7 @@ h2 { font-size: 1.1rem; margin: 28px 0 10px; display: flex; align-items: center;
 .progreso { margin-top: 16px; }
 .barra-progreso { height: 10px; background: var(--borde); border-radius: 99px; overflow: hidden; }
 #progreso-relleno { height: 100%; width: 0; background: var(--acento); transition: width 0.3s; }
+.aviso-pantalla { font-size: 0.9rem; font-weight: 600; margin: 8px 0 0; }
 #progreso-texto { font-size: 0.9rem; color: var(--tinta-suave); margin: 8px 0 0; }
 
 .cabecera-chat { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 8px; }
