@@ -160,3 +160,7 @@ h2 { font-size: 1.1rem; margin: 28px 0 10px; display: flex; align-items: center;
 .preparacion label { display: flex; gap: 10px; align-items: center; min-height: 40px; }
 .preparacion input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--acento); }
 .nota-chica { font-size: 0.85rem; color: var(--tinta-suave); margin: 4px 0; }
+
+.barra-derecha { display: flex; align-items: center; gap: 8px; }
+.boton-idioma { border: 1px solid rgb(255 255 255 / 0.5); background: transparent; color: inherit; border-radius: 99px;
+  padding: 4px 10px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; min-height: 32px; }

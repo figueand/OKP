@@ -1,5 +1,6 @@
 // Modelo de lenguaje local con WebLLM (WebGPU). Corre en un worker para no trabar la pantalla.
 import { CreateWebWorkerMLCEngine, hasModelInCache, deleteModelAllInfoInCache } from '@mlc-ai/web-llm';
+import { t } from './idioma.js';
 
 // Cada opción tiene una versión con números de 16 bits (más chica) y otra de 32 bits para las placas
 // de video que no soportan 16 bits (algunos celulares y navegadores).
@@ -8,18 +9,19 @@ const OPCIONES = [
     clave: 'liviano', nombre: 'Liviano',
     // Antes era Gemma 3 1B, que solo existe en 16 bits y en algunos celulares da texto ilegible
     // (los números se desbordan). Llama 3.2 1B no tiene ese problema.
-    f16: { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', detalle: 'Llama 3.2 1B · unos 900 MB · para la mayoría de los celulares' },
-    f32: { id: 'Llama-3.2-1B-Instruct-q4f32_1-MLC', detalle: 'Llama 3.2 1B · unos 1,1 GB · versión compatible con tu teléfono' },
+    f16: { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', nombre: 'Llama 3.2 1B', tam: '900 MB', det: 'det-liviano' },
+    f32: { id: 'Llama-3.2-1B-Instruct-q4f32_1-MLC', nombre: 'Llama 3.2 1B', tam: '1,1 GB', det: 'det-compatible' },
     antiguos: ['gemma3-1b-it-q4f16_1-MLC'],
   },
   {
     clave: 'mejor', nombre: 'Mejor',
-    f16: { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', detalle: 'Qwen 2.5 1.5B · unos 1,6 GB · celulares de 6 GB o más' },
-    f32: { id: 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC', detalle: 'Qwen 2.5 1.5B · unos 1,9 GB · celulares de 6 GB o más' },
+    f16: { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', nombre: 'Qwen 2.5 1.5B', tam: '1,6 GB', det: 'det-mejor' },
+    f32: { id: 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC', nombre: 'Qwen 2.5 1.5B', tam: '1,9 GB', det: 'det-mejor' },
   },
 ];
 
-export let MODELOS = OPCIONES.map((o) => ({ id: o.f16.id, nombre: o.nombre, detalle: o.f16.detalle }));
+const detalle = (v) => `${v.nombre} · ${t('unos')} ${v.tam} · ${t(v.det)}`;
+export let MODELOS = OPCIONES.map((o) => ({ id: o.f16.id, nombre: o.nombre, detalle: detalle(o.f16) }));
 
 /** Devuelve 'f16', 'f32' o null (sin WebGPU) y ajusta la lista de modelos a la placa de video. */
 export async function capacidadGPU() {
@@ -28,7 +30,7 @@ export async function capacidadGPU() {
     const a = await navigator.gpu.requestAdapter();
     if (!a) return null;
     const tipo = a.features.has('shader-f16') ? 'f16' : 'f32';
-    MODELOS = OPCIONES.map((o) => ({ id: o[tipo].id, nombre: o.nombre, detalle: o[tipo].detalle }));
+    MODELOS = OPCIONES.map((o) => ({ id: o[tipo].id, nombre: o.nombre, detalle: detalle(o[tipo]) }));
     return tipo;
   } catch {
     return null;
