@@ -183,6 +183,7 @@ async function preparar({ automatico = false } = {}) {
   if (!archivo) return mostrarError('Elegí un tema.');
   mostrarError('');
   $('preparar').disabled = true;
+  $('aviso-memoria').hidden = true;
   await empezarDescarga();
   try {
     progreso(0.02, 'Paso 1 de 3 · Abriendo el paquete…');
@@ -342,7 +343,15 @@ mostrarConexion();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('service worker', e));
 }
-if (leerConfig()?.paquete) {
+// Al abrir, solo arranca sola en modo búsqueda. Cargar la IA usa mucha memoria y puede trabar el teléfono
+// (pasó en un Android el 30 de noviembre de 2026): con IA, la persona tiene que tocar el botón.
+const guardada = leerConfig();
+if (guardada?.paquete && guardada.modelo && guardada.modelo !== 'ninguno') {
+  armarPreparar().then(() => {
+    mostrar('preparar');
+    $('aviso-memoria').hidden = false;
+  });
+} else if (guardada?.paquete) {
   mostrar('preparar');
   $('preparar').disabled = true;
   progreso(0, 'Abriendo lo que ya descargaste…');
