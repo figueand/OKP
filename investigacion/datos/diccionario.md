@@ -29,6 +29,8 @@ Lo arma `scripts/importar.py`. Para analizar, la unidad es el teléfono (`id_pru
 | pestana_oculta | La pestaña quedó oculta con la IA trabajando / tab hidden | 1, 0 |
 | std_tokens_s, std_ttft_s, std_prefill_s | Prueba estándar: tokens/s, segundos hasta la primera palabra, lectura del pedido | número |
 | bateria_pct, cargando | Batería y si está cargando / battery | número; 1, 0 |
+| prep_reinicio, prep_apps, prep_ahorro | Lo que dice la persona que hizo antes de cargar la IA: reinició el teléfono, cerró las otras apps, apagó el ahorro de batería | 1, 0, vacío |
+| libre_gb | Espacio disponible para la app según el navegador (`navigator.storage.estimate`) | número |
 | segundos_carga | Segundos que tardó en cargar | número |
 | respuestas | Respuestas de la IA medidas | número |
 | tokens_s | Mediana de tokens por segundo / median decode tokens/s | número |

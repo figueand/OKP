@@ -1,8 +1,8 @@
 # Research protocol · OKP on phones
 
-Version 1.1 · November 30, 2026 · [Español](protocolo.md)
+Version 1.2 · November 30, 2026 · [Español](protocolo.md)
 
-**Preregistered on OSF:** https://osf.io/5rncj (Nov 30, 2026, release v0.3.0)
+**Preregistered on OSF:** https://osf.io/5rncj (Nov 30, 2026, version 1.1, release v0.3.0; later changes are logged in section 9)
 
 Written **before** data collection so the analysis is not shaped by the results. Later changes are logged in
 section 9 with their date. The Spanish version is the reference.
@@ -85,6 +85,7 @@ Before submission, check whether the target journal requires ethics review for t
 | Date | Change | Reason |
 | --- | --- | --- |
 | 2026-11-30 | Version 1 | — |
+| 2026-11-30 | Version 1.2, **after** registration and **before** any data: phone preparation (self-reported restart, closed apps, battery saver off; free storage) added as a covariate; hypotheses, primary measures and analyses unchanged; exploratory H1/H2 by preparation added | Reduce noise from memory used by other apps |
 | 2026-11-30 | Version 1.1, before registration: installation as unit, first attempt, "interrupted", standard speed test, battery, external questions for H4, Reddit privacy | Pre-registration review (revision-previa.md) |
 
 ## 10. Timeline
