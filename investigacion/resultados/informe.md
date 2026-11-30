@@ -2,6 +2,8 @@
 
 Generado por `scripts/analizar.py`. No editar a mano / generated, do not edit.
 
+_Resultados del autor (no se suman, protocolo sección 6): 1._
+
 ## 1. Muestra / Sample
 
 Instalaciones (teléfono + navegador) / installations: **0** · modelos de teléfono conocidos / known phone models: **0** · con algún intento de IA / with an AI attempt: **0** · envíos / submissions: 0
