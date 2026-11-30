@@ -135,7 +135,7 @@ were written by the pack author; browser inference underestimates native perform
 ## 6. Availability
 
 Repository: https://github.com/figueand/OKP (protocol in `investigacion/`). Application:
-https://figueand.github.io/OKP/. Archived release: [DOI de Zenodo]. Preregistration: [DOI de OSF].
+https://figueand.github.io/OKP/. Archived release: https://doi.org/10.5281/zenodo.24690527. Preregistration: [DOI de OSF].
 
 ## Author contributions, funding and competing interests
 

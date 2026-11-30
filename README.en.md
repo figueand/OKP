@@ -1,5 +1,7 @@
 # OKP — Open Knowledge Pack
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24690527.svg)](https://doi.org/10.5281/zenodo.24690527)
+
 **Open knowledge packs for offline AI on your phone.**
 *Español: [README.md](README.md)*
 
