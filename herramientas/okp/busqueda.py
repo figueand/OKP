@@ -39,8 +39,10 @@ class Hallazgo:
 
 
 def _consulta_fts(pregunta: str) -> str:
+    # Palabras de 7 letras o más se buscan por sus 6 primeras letras (norma, sección 8):
+    # así "embarazada" encuentra "embarazo" y "entrenar" encuentra "entrenamiento".
     palabras = [p for p in re.findall(r"\w+", pregunta.lower()) if len(p) > 2]
-    return " OR ".join(f'"{p}"' for p in palabras)
+    return " OR ".join(f'"{p[:6]}"*' if len(p) >= 7 else f'"{p}"' for p in palabras)
 
 
 class Paquete:

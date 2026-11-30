@@ -38,10 +38,11 @@ Las fichas son resúmenes propios, sin copiar frases, de dos fuentes libres:
 
 ## Calidad de la búsqueda
 
-`preguntas.jsonl` trae 30 preguntas de prueba: 23 del tema y 7 ajenas. Medición del 29 de noviembre de 2026
+`preguntas.jsonl` trae 31 preguntas de prueba: 24 del tema y 7 ajenas. Medición del 29 de noviembre de 2026
 (`okp evaluar`, `multilingual-e5-small`, umbral 0,82):
 
-- Acierto@3 (la ficha correcta está entre las 3 primeras): **91 %** (21 de 23).
+- Acierto@3 (la ficha correcta está entre las 3 primeras): **96 %** (23 de 24). Era 91 % antes de buscar las
+  palabras largas por sus 6 primeras letras.
 - Silencio correcto (las preguntas ajenas dan "sin información"): **100 %** (7 de 7).
-- Fallan: "¿Cómo sé si estoy haciendo ejercicio moderado o intenso?" y "¿Bailar cuenta como actividad vigorosa?".
+- Falla: "¿Bailar cuenta como actividad vigorosa?".
 - La pregunta ajena más cercana ("¿Cómo se cambia la cubierta de una bicicleta?") da 0,820, justo debajo del umbral.

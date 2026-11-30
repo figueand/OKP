@@ -176,7 +176,9 @@ surveillance of people).
 
 The reference retrieval is in [`herramientas/okp/busqueda.py`](../herramientas/okp/busqueda.py):
 
-1. Keyword search on `fichas_fts`, ranked by BM25: 20 candidates.
+1. Keyword search on `fichas_fts`, ranked by BM25: 20 candidates. Words of 3 or more letters are joined with
+   `OR`; words of 7 or more letters are searched by their first 6 letters (`"embara"*`), so that
+   "embarazada" matches "embarazo".
 2. Similarity search (dot product) between the question vector and the card vectors: 20 candidates.
 3. Reciprocal Rank Fusion (RRF) with k = 60.
 4. If the best similarity does not reach the threshold, the app MUST say it has no information, without

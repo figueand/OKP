@@ -28,3 +28,4 @@
 {"pregunta": "¿Cómo planto tomates en una maceta?", "esperadas": []}
 {"pregunta": "¿Quién ganó el mundial de fútbol de 1986?", "esperadas": []}
 {"pregunta": "¿Cómo configuro el wifi de mi celular?", "esperadas": []}
+{"pregunta": "Estoy embarazada, ¿puedo entrenar?", "esperadas": ["eg-recom-embarazo-001"]}

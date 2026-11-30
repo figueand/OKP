@@ -249,24 +249,28 @@ async function preguntar(pregunta) {
   const avisos = seg.mensajes.map((m) =>
     `<p class="mensaje-seguridad ${seg.llamarAlModelo ? '' : 'urgente'}">${escapar(m)}</p>`).join('');
   const pieAviso = seg.aviso ? `<p class="aviso-ia">${escapar(seg.aviso)}</p>` : '';
+  // Cuando no escribe la IA (urgencia, sin información o modo búsqueda), el aviso no dice "generada por IA".
+  const pieSinIA = seg.aviso
+    ? '<p class="aviso-ia">Este texto sale tal cual de las fichas del paquete; ninguna IA lo redactó. Es orientativo y no reemplaza a un profesional.</p>'
+    : '';
 
   try {
     if (!seg.llamarAlModelo) {
-      caja.innerHTML = avisos + pieAviso;
+      caja.innerHTML = avisos + pieSinIA;
       return;
     }
     caja.innerHTML = `${avisos}<p class="texto escribiendo">Buscando en las fichas…</p>`;
     const vector = await estado.buscar(pregunta);
     const hallazgos = p.buscar(pregunta, vector, { k: 3 });
     if (!hallazgos.length) {
-      caja.innerHTML = `${avisos}<p class="sin-info">No tengo información sobre eso en este paquete.</p>${pieAviso}`;
+      caja.innerHTML = `${avisos}<p class="sin-info">No tengo información sobre eso en este paquete.</p>${pieSinIA}`;
       return;
     }
     const ids = hallazgos.map((h) => h.id);
     if (!estado.modelo) {
       const h = hallazgos[0];
       const idea = (h.texto.match(/\*\*(Idea clave|Key idea):\*\*\s*([^\n]+)/) || [])[2] || h.texto.slice(0, 300);
-      caja.innerHTML = `${avisos}<p class="texto">${escapar(idea.charAt(0).toUpperCase() + idea.slice(1))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>${bloqueFuentes(hallazgos, n, true)}${pieAviso}`;
+      caja.innerHTML = `${avisos}<p class="texto">${escapar(idea.charAt(0).toUpperCase() + idea.slice(1))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
     const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();

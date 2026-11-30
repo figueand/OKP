@@ -176,7 +176,9 @@ vigilancia de personas).
 
 La búsqueda de referencia está en [`herramientas/okp/busqueda.py`](../herramientas/okp/busqueda.py):
 
-1. Búsqueda por palabras en `fichas_fts`, ordenada por BM25: 20 candidatos.
+1. Búsqueda por palabras en `fichas_fts`, ordenada por BM25: 20 candidatos. Se usan las palabras de 3 letras o
+   más, unidas con `OR`; las de 7 letras o más se buscan por sus 6 primeras letras (`"embara"*`), para que
+   "embarazada" encuentre "embarazo".
 2. Búsqueda por similitud (producto punto) entre el vector de la pregunta y los de las fichas: 20 candidatos.
 3. Fusión por rango recíproco (RRF) con k = 60.
 4. Si la mejor similitud no supera el umbral, la app DEBE responder que no tiene información, sin llamar al modelo.
