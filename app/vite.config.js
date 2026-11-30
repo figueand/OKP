@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
+
+// Versión de la app (commit) para el registro de pruebas en teléfonos.
+let version = 'local';
+try { version = execSync('git rev-parse --short HEAD').toString().trim(); } catch { /* sin git */ }
 
 // Copia el motor ONNX (wasm) a la app para no depender de un CDN sin internet.
 function motorOnnxLocal() {
@@ -24,6 +29,7 @@ function motorOnnxLocal() {
 
 export default defineConfig({
   base: './',
+  define: { __VERSION_APP__: JSON.stringify(version) },
   plugins: [motorOnnxLocal()],
   optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
   worker: { format: 'es' },

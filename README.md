@@ -88,6 +88,13 @@ preparar la publicación. Ver [`.claude/skills/crear-paquete-okp/SKILL.md`](.cla
 
 Las valoraciones son solo positivas. Los errores se reportan en privado al autor, como sugerencia.
 
+## Investigación: ¿en qué teléfonos anda?
+
+Estudio abierto y prospectivo: medimos en qué teléfonos y navegadores funciona la IA sin internet, y cómo cambia con
+el tiempo. Probá la [demo](https://figueand.github.io/OKP/), tocá «Contar cómo anduvo en mi teléfono» y pegá el
+texto en un [issue](https://github.com/figueand/OKP/issues/new?template=resultado-telefono.md). No se juntan datos
+personales. Protocolo y datos en [investigacion/](investigacion/).
+
 ## Cómo sumarte
 
 - **Comentá la norma:** abrí un *issue* o una propuesta en [`docs/rfc/`](docs/rfc/).

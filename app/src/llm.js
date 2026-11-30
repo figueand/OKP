@@ -67,20 +67,23 @@ export async function cargar(id, alProgreso = () => {}) {
   return motor;
 }
 
-/** Pide la respuesta y la va entregando de a pedazos. Si `alPedazo` devuelve false, corta la respuesta. */
+/** Pide la respuesta y la va entregando de a pedazos. Si `alPedazo` devuelve false, corta la respuesta.
+ * Devuelve el texto y, si el motor los da, los tiempos (tokens por segundo y espera hasta la primera palabra). */
 export async function responder(instrucciones, pedido, alPedazo) {
   // Las instrucciones van en el mensaje del usuario: algunos modelos (Gemma) no aceptan rol de sistema.
   const flujo = await motor.chat.completions.create({
     messages: [{ role: 'user', content: `${instrucciones}\n\n${pedido}` }],
-    stream: true, temperature: 0.2, max_tokens: 400,
+    stream: true, stream_options: { include_usage: true }, temperature: 0.2, max_tokens: 400,
   });
   let texto = '';
+  let uso = null;
   for await (const parte of flujo) {
+    if (parte.usage) uso = parte.usage.extra || null;
     texto += parte.choices[0]?.delta?.content || '';
     if (alPedazo(texto) === false) {
       await motor.interruptGenerate();
       break;
     }
   }
-  return texto;
+  return { texto, uso };
 }
