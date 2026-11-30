@@ -24,16 +24,17 @@ siguen a los CDC, que es la fuente más nueva, y lo aclaran.
 
 ## Calidad de la búsqueda
 
-`preguntas.jsonl` trae 31 preguntas de prueba: 24 del tema y 7 ajenas. Medición del 30 de noviembre de 2026
-(`okp evaluar`, `multilingual-e5-small`, umbral 0,82):
+`preguntas.jsonl` trae 31 preguntas de prueba: 24 del tema y 7 ajenas. El paquete usa un umbral propio de
+**0,84** (`umbral:` en `paquete.yaml`), calibrado con `okp evaluar --calibrar`. Medición del 30 de noviembre de
+2026 (`multilingual-e5-small`):
 
-- Acierto@3: **96 %** (23 de 24).
-- Silencio correcto: **71 %** (5 de 7). Contesta de más ante "¿Cómo hago pan casero?" (0,832) y una pregunta sobre minutos de ejercicio (0,826).
-- Fallan: "Vivo a 2500 metros, ¿cambia el tiempo de hervor?" (0,810, queda debajo del umbral).
+| Umbral | Acierto@3 | Silencio correcto | Silencio de más |
+| --- | --- | --- | --- |
+| 0,82 (el de la norma) | 96 % | 71 % (5 de 7) | 1 |
+| **0,84 (el del paquete)** | **96 %** | **100 % (7 de 7)** | 1 |
 
-**Problema abierto:** con este paquete, el umbral único de 0,82 no separa bien. Hay preguntas del tema por
-debajo (0,81) y preguntas ajenas por encima (hasta 0,85). Ver la pregunta abierta sobre el umbral en el
-[RFC 0002](../../docs/rfc/0002-protocolo-rag.md).
+- Falla: "Vivo a 2500 metros, ¿cambia el tiempo de hervor?" (0,810, queda debajo del umbral).
+- Con solo 31 preguntas, el umbral puede no generalizar: hacen falta más preguntas de prueba.
 
 ## Pendiente
 

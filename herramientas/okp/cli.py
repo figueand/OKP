@@ -57,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("-k", type=int, default=3)
     e.add_argument("--umbral", type=float, default=None)
     e.add_argument("--detalle", action="store_true", help="muestra cada pregunta")
+    e.add_argument("--calibrar", action="store_true", help="sugiere el umbral que mejor separa las preguntas del tema y las ajenas")
 
     a = p.parse_args(argv)
 
@@ -115,6 +116,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  Acierto@{a.k} (preguntas del tema):          {pct(inf.acierto)}")
         print(f"  Silencio correcto (preguntas fuera del tema): {pct(inf.silencio_correcto)}")
         print(f"  Silencio de más (del tema sin respuesta):     {inf.silencio_de_mas}")
+        if a.calibrar:
+            pares = [(r.similitud, not r.fuera_de_tema) for r in inf.resultados]
+            bien = lambda u: sum((s >= u) == t for s, t in pares)
+            mejor = max((u / 1000 for u in range(700, 951)), key=lambda u: (bien(u), -abs(u - 0.82)))
+            print(f"\n  Umbral sugerido: {mejor:.2f} ({bien(mejor)} de {len(pares)} bien separadas; con 0,82: {bien(0.82)})")
+            print("  Para usarlo, agregá 'umbral: <valor>' en paquete.yaml. Con pocas preguntas, el valor puede no generalizar.")
         return 0
     return 2
 

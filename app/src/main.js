@@ -13,6 +13,18 @@ const SUGERENCIAS = {
     '¿Cómo sé si estoy trotando muy fuerte?',
     'Mi abuela se cae seguido, ¿qué ejercicios le sirven?',
   ],
+  'org.okp.agua-y-emergencias': [
+    '¿Cuántas gotas de lavandina pongo por litro?',
+    '¿Cuántos minutos hay que hervir el agua?',
+    '¿Qué pongo en una mochila de emergencia?',
+    '¿A qué distancia de la casa pongo el generador?',
+  ],
+  'org.okp.montana-y-senderismo': [
+    'Empezó a tronar y estoy en la montaña, ¿qué hago?',
+    '¿Qué llevo en la mochila para un día de caminata?',
+    '¿Cómo caliento a alguien con hipotermia?',
+    '¿Cómo distingo un golpe de calor?',
+  ],
   'org.okp.guia': ['¿Qué es un paquete OKP?', '¿Cómo escribo una buena ficha?', '¿Qué contenido puedo publicar?'],
 };
 
@@ -209,6 +221,7 @@ async function preparar({ automatico = false } = {}) {
       }
     }
     progreso(1, 'Listo. Ya podés usarlo sin internet.');
+    estado.archivo = archivo;
     guardarConfig({ paquete: archivo, modelo });
     abrirChat();
   } catch (err) {
@@ -223,6 +236,19 @@ async function preparar({ automatico = false } = {}) {
 $('preparar').addEventListener('click', () => preparar());
 
 // ---------- Chat ----------
+// Botón «Pasar a …» de una respuesta que vino de otro paquete.
+document.addEventListener('click', (e) => {
+  const archivo = e.target.closest?.('[data-pasar]')?.dataset.pasar;
+  const otro = archivo && otrosAbiertos.get(archivo);
+  if (!otro) return;
+  if (estado.archivo) otrosAbiertos.set(estado.archivo, estado.paquete);
+  otrosAbiertos.delete(archivo);
+  estado.paquete = otro;
+  estado.archivo = archivo;
+  guardarConfig({ ...leerConfig(), paquete: archivo });
+  abrirChat();
+});
+
 function abrirChat() {
   const m = estado.paquete.manifiesto;
   $('tema-actual').textContent = `${m.nombre} · ${m.fichas} fichas`;
@@ -256,6 +282,41 @@ $('pregunta').addEventListener('input', (e) => { e.target.style.height = 'auto';
 function citasConEnlaces(texto, idsValidos, n) {
   return escapar(texto).replace(/\[([a-z0-9-]+-\d{3})\]/g, (todo, id) =>
     idsValidos.includes(id) ? `<a class="cita" href="#f-${n}-${id}">${id}</a>` : todo);
+}
+
+/** Lo que se muestra arriba en modo búsqueda: la idea clave y, si la ficha los trae, los pasos. */
+function resumenFicha(h, n) {
+  const parte = (nombres) => (h.texto.match(new RegExp(`\\*\\*(?:${nombres}):\\*\\*\\s*([^\\n]+)`)) || [])[1];
+  const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const idea = parte('Idea clave|Key idea') || h.texto.slice(0, 300);
+  const pasos = parte('Cómo aplicarlo|How to apply');
+  return `<p class="texto">${escapar(mayuscula(idea))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>`
+    + (pasos ? `<p class="texto pasos">${escapar(mayuscula(pasos))}</p>` : '');
+}
+
+// ---------- Buscar en los otros paquetes ----------
+// Si el paquete abierto no tiene la respuesta, se busca en los demás que usan el mismo modelo de búsqueda
+// (RFC 0002, varios paquetes). Los paquetes son chicos y quedan guardados para usarse sin internet.
+const otrosAbiertos = new Map();
+
+async function buscarEnOtros(pregunta, vector) {
+  if (!estado.indice.length) {
+    try { estado.indice = await (await fetch('./paquetes/index.json')).json(); } catch { return null; }
+  }
+  let mejor = null;
+  for (const info of estado.indice) {
+    if (info.archivo === estado.archivo) continue;
+    try {
+      if (!otrosAbiertos.has(info.archivo)) otrosAbiertos.set(info.archivo, await Paquete.abrir(await bytesDelPaquete(info.archivo)));
+      const otro = otrosAbiertos.get(info.archivo);
+      if (otro.modelo !== estado.paquete.modelo) continue;
+      const hallazgos = otro.buscar(pregunta, vector, { k: 3 });
+      if (hallazgos.length && (!mejor || hallazgos[0].similitud > mejor.hallazgos[0].similitud)) mejor = { info, otro, hallazgos };
+    } catch (err) {
+      console.warn('no se pudo buscar en', info.archivo, err);
+    }
+  }
+  return mejor;
 }
 
 function bloqueFuentes(hallazgos, n, abierto) {
@@ -304,14 +365,27 @@ async function preguntar(pregunta) {
     const vector = await estado.buscar(pregunta);
     const hallazgos = p.buscar(pregunta, vector, { k: 3 });
     if (!hallazgos.length) {
-      caja.innerHTML = `${avisos}<p class="sin-info">No tengo información sobre eso en este paquete.</p>${pieSinIA}`;
+      const otro = await buscarEnOtros(pregunta, vector);
+      if (!otro) {
+        caja.innerHTML = `${avisos}<p class="sin-info">No tengo información sobre eso en ninguno de los paquetes.</p>${pieSinIA}`;
+        return;
+      }
+      // Las reglas de seguridad del otro paquete también se aplican, sin depender del modelo.
+      const segOtro = evaluarSeguridad(pregunta, otro.otro.seguridad);
+      const avisosOtro = segOtro.mensajes.map((m) =>
+        `<p class="mensaje-seguridad ${segOtro.llamarAlModelo ? '' : 'urgente'}">${escapar(m)}</p>`).join('');
+      if (!segOtro.llamarAlModelo) {
+        caja.innerHTML = avisos + avisosOtro + pieSinIA;
+        return;
+      }
+      caja.innerHTML = `${avisos}${avisosOtro}<p class="sin-info">No está en «${escapar(p.manifiesto.nombre)}», pero sí en «${escapar(otro.info.nombre)}»:</p>`
+        + `${resumenFicha(otro.hallazgos[0], n)}${bloqueFuentes(otro.hallazgos, n, true)}`
+        + `<p><button type="button" class="boton-chico" data-pasar="${escapar(otro.info.archivo)}">Pasar a «${escapar(otro.info.nombre)}»</button></p>${pieSinIA}`;
       return;
     }
     const ids = hallazgos.map((h) => h.id);
     if (!estado.modelo) {
-      const h = hallazgos[0];
-      const idea = (h.texto.match(/\*\*(Idea clave|Key idea):\*\*\s*([^\n]+)/) || [])[2] || h.texto.slice(0, 300);
-      caja.innerHTML = `${avisos}<p class="texto">${escapar(idea.charAt(0).toUpperCase() + idea.slice(1))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
+      caja.innerHTML = `${avisos}${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
     const instrucciones = `${p.prompt || ''}\n\n${INSTRUCCIONES_BASE}`.trim();
@@ -323,9 +397,7 @@ async function preguntar(pregunta) {
     });
     if (roto) {
       // La IA escribió texto ilegible: se descarta y se muestran las fichas, como en el modo búsqueda.
-      const h = hallazgos[0];
-      const idea = (h.texto.match(/\*\*(Idea clave|Key idea):\*\*\s*([^\n]+)/) || [])[2] || h.texto.slice(0, 300);
-      caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono escribió una respuesta ilegible y la corté. Estas son las fichas que encontró. Si vuelve a pasar, tocá «Cambiar» y elegí otra IA o el modo búsqueda.</p><p class="texto">${escapar(idea.charAt(0).toUpperCase() + idea.slice(1))} <a class="cita" href="#f-${n}-${h.id}">${h.id}</a></p>${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
+      caja.innerHTML = `${avisos}<p class="error">La IA de este teléfono escribió una respuesta ilegible y la corté. Estas son las fichas que encontró. Si vuelve a pasar, tocá «Cambiar» y elegí otra IA o el modo búsqueda.</p>${resumenFicha(hallazgos[0], n)}${bloqueFuentes(hallazgos, n, true)}${pieSinIA}`;
       return;
     }
     texto.classList.remove('escribiendo');

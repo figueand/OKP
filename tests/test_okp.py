@@ -230,3 +230,16 @@ def test_preguntas_de_los_paquetes_son_validas():
             ids |= {l.split(":", 1)[1].strip() for l in md.read_text(encoding="utf-8").splitlines() if l.startswith("id:")}
         for d in leer_preguntas(ruta):
             assert set(d["esperadas"]) <= ids, d
+
+
+def test_umbral_propio_del_paquete(tmp_path):
+    c = tmp_path / "guia"
+    shutil.copytree(GUIA, c)
+    with open(c / "paquete.yaml", "a", encoding="utf-8") as f:
+        f.write("umbral: 0.99\n")
+    okp = construir(c, tmp_path / "out", PRUEBA, "2026-01-01")
+    paq = Paquete(okp)
+    assert paq.manifiesto["embeddings"]["umbral"] == 0.99
+    assert verificar(okp)[1] == []
+    # Con umbral 0,99 y embeddings de prueba, nada alcanza: "sin información".
+    assert paq.buscar("una pregunta cualquiera") == []

@@ -67,7 +67,7 @@ class Paquete:
         Sin umbral explícito se usa el de la norma para el modelo del paquete.
         """
         if umbral is None:
-            umbral = umbral_por_defecto(self.embedder.nombre)
+            umbral = self.manifiesto["embeddings"].get("umbral", umbral_por_defecto(self.embedder.nombre))
         filtro = ""
         params: list = []
         if subtema:

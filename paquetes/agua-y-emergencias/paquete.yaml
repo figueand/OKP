@@ -9,3 +9,4 @@ sensible: true
 autores: ["figueand"]
 revisores: []
 licencia_contenido: CC-BY-SA-4.0
+umbral: 0.84
