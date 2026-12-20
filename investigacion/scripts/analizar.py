@@ -36,9 +36,55 @@ def tabla(df: pd.DataFrame) -> str:
 
 
 def grupo_memoria(gb):
+    """Clase de memoria según `navigator.deviceMemory`, que solo da potencias de 2 (0,25 a 8): un teléfono de 6 GB
+    aparece como 4 u 8. Por eso las clases son ≤2, 4 y 8 GB (protocolo, cambio del 20 dic 2026)."""
     if pd.isna(gb):
         return "sin dato"
-    return "≤4 GB" if gb <= 4 else ("6 GB" if gb <= 6 else "≥8 GB")
+    return "≤2 GB" if gb <= 2 else ("4 GB" if gb <= 4 else "8 GB")
+
+
+SEMILLA, REMUESTREOS = 20261220, 10_000
+
+
+def mediana_bootstrap(x) -> tuple[float, float, float]:
+    """Mediana con intervalo bootstrap percentil al 95 % (remuestreo de instalaciones, semilla fija)."""
+    import numpy as np
+    x = np.asarray(x, dtype=float)
+    rng = np.random.default_rng(SEMILLA)
+    meds = np.median(rng.choice(x, size=(REMUESTREOS, len(x)), replace=True), axis=1)
+    return float(np.median(x)), float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5))
+
+
+def limites_wilson(x: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    p = x / n
+    c = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    m = (p + z * z / (2 * n)) / (1 + z * z / n)
+    return max(0.0, m - c), min(1.0, m + c)
+
+
+MIN_H2 = 30  # con menos instalaciones por modelo, H2 queda «no concluyente» (protocolo, cambio del 20 dic 2026)
+
+
+def decision_h2(n: int, inf: float, sup: float) -> str:
+    if n < MIN_H2:
+        return "no concluyente (n<30) / inconclusive"
+    if inf >= 5:
+        return "apoyada / supported"
+    if sup < 5:
+        return "no apoyada / not supported"
+    return "no concluyente / inconclusive"
+
+
+def decision_h4(x: int, n: int) -> str:
+    """Apoyada si la estimación es ≥90 % y el límite inferior de Wilson ≥80 %; no apoyada si el superior es <90 %."""
+    if n == 0:
+        return "—"
+    inf, sup = limites_wilson(x, n)
+    if x / n >= 0.9 and inf >= 0.8:
+        return "apoyada / supported"
+    if sup < 0.9:
+        return "no apoyada / not supported"
+    return "no concluyente / inconclusive"
 
 
 def telefonos(salida: list[str]):
@@ -108,6 +154,14 @@ def telefonos(salida: list[str]):
                       "≥3": wilson((g.std_tokens_s >= 3).sum(), len(g)), "≥5": wilson((g.std_tokens_s >= 5).sum(), len(g)),
                       "≥10": wilson((g.std_tokens_s >= 10).sum(), len(g)), "1.ª palabra / TTFT s": f"{g.std_ttft_s.median():.1f}"})
     salida.append(tabla(pd.DataFrame(filas)))
+    salida.append("\n**Decisión de H2** por modelo (todas las memorias juntas): mediana con intervalo bootstrap al 95 %. "
+                  "Apoyada si el límite inferior es ≥5 tokens/s; no apoyada si el superior es <5; si no, no concluyente.\n")
+    filas = []
+    for fam, g in est.groupby("familia_ia"):
+        med, inf, sup = mediana_bootstrap(g.std_tokens_s)
+        filas.append({"IA": fam, "n": len(g), "Mediana tokens/s (IC 95 %)": f"{med:.1f} ({inf:.1f}–{sup:.1f})",
+                      "Decisión / decision": decision_h2(len(g), inf, sup)})
+    salida.append(tabla(pd.DataFrame(filas)))
     ok = ia[(ia.carga == "ok") & ia.tokens_s.notna()]
     salida.append("\nSecundario: preguntas libres (no comparables entre personas). Mediana y rango intercuartil.\n")
     filas = []
@@ -163,13 +217,18 @@ def busqueda(salida: list[str]):
     b = pd.read_csv(ruta)
     ult = b[b.fecha == b.fecha.max()]
     salida.append("\n## 6. Búsqueda / Retrieval (H4)\n\n"
-                  f"Última corrida: {ult.fecha.iloc[0]} (commit {ult.commit.iloc[0]}).\n\n")
+                  f"Última corrida: {ult.fecha.iloc[0]} (commit {ult.commit.iloc[0]}).\n\n"
+                  "La decisión de H4 vale solo para preguntas externas (columna `origen` = `externa`); con preguntas "
+                  "del autor es piloto y solo descriptiva.\n\n")
     filas = []
     for p, g in ult.groupby("paquete"):
         t, f = g[g.fuera_de_tema == 0], g[g.fuera_de_tema == 1]
-        filas.append({"Paquete": p.replace("org.okp.", ""), "Umbral": g.umbral.iloc[0],
+        origen = g["origen"].iloc[0] if "origen" in g else "autor"
+        filas.append({"Paquete": p.replace("org.okp.", ""), "Origen": origen, "Umbral": g.umbral.iloc[0],
                       "Acierto@3 / hit@3": wilson(t.correcta.sum(), len(t)),
-                      "Silencio correcto / correct abstention": wilson(f.correcta.sum(), len(f))})
+                      "Decisión acierto": decision_h4(int(t.correcta.sum()), len(t)) if origen == "externa" else "piloto",
+                      "Silencio correcto / correct abstention": wilson(f.correcta.sum(), len(f)),
+                      "Decisión silencio": decision_h4(int(f.correcta.sum()), len(f)) if origen == "externa" else "piloto"})
     salida.append(tabla(pd.DataFrame(filas)))
     fig, ax = plt.subplots(figsize=(6, 4))
     pkgs = sorted(ult.paquete.unique())

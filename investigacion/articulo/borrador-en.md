@@ -1,3 +1,4 @@
+<!-- Versión anterior. La versión vigente para enviar es pci-rr-stage1.md (20 dic 2026), con los cambios de la sección 9 del protocolo. -->
 <!-- Borrador para revista (inglés). Revisar antes de enviar. Tipo de artículo sugerido: protocolo / research
      protocol o «Research Idea» en Research Ideas and Outcomes (RIO); confirmar en la guía de la revista.
      Reporte de resultados futuro: seguir STROBE (estudios observacionales). -->

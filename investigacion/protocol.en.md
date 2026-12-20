@@ -1,6 +1,6 @@
 # Research protocol · OKP on phones
 
-Version 1.2 · November 30, 2026 · [Español](protocolo.md)
+Version 1.3 · December 20, 2026 · [Español](protocolo.md)
 
 **Preregistered on OSF:** https://osf.io/5rncj (Nov 30, 2026, version 1.1, release v0.3.0; later changes are logged in section 9)
 
@@ -91,7 +91,7 @@ Before submission, check whether the target journal requires ethics review for t
 | 2026-11-30 | App change: the model receives **short cards** (each section up to 45 words, no source line). If the phone has already measured prompt reading below 20 tokens/s, only 1 card and the basic rules are sent. Prefill speed is logged per answer | On the Moto G77 with Qwen 2.5 1.5B prefill was 7.4 tokens/s and the first token took 165 s; author's idea: cards for weaker models |
 | 2026-11-30 | Version 1.1, before registration: installation as unit, first attempt, "interrupted", standard speed test, battery, external questions for H4, Reddit privacy | Pre-registration review (revision-previa.md) |
 | 2026-12-20 | App change (no change to hypotheses, measures or analysis), **before** any result from another person: a no-account “Send” button. It sends the same text to an open database (Firestore `okp-resultados`, public read, no edits or deletion). “app” is added as an arrival channel; results are also reported by channel | After 20 days no external result had arrived: requiring a GitHub account was a barrier |
-| 2026-12-20 | For PCI Registered Reports Stage 1 (`articulo/pci-rr-stage1.md`), before any external data: three-way decision rules (supported, not supported, inconclusive) for H2 (bootstrap of the median) and H4 (Wilson, lower bound ≥80 %); the first round closes at 100 installations or 6 months; with fewer than 30, everything is descriptive. The author will not open or analyse other people's results until in-principle acceptance. Hypothesis thresholds are unchanged | Required by the Registered Report format: explicit decision rules and bias control |
+| 2026-12-20 | For PCI Registered Reports Stage 1 (`articulo/pci-rr-stage1.md`), before any external data or external question: (1) memory classes ≤2, 4 and 8 GB as reported (`deviceMemory` returns powers of two only, so the “6 GB” group was impossible); (2) H2 is decided per model with the median and a 95 % bootstrap interval (supported if the lower bound ≥5 tokens/s; not supported if the upper bound <5; otherwise inconclusive), needing ≥30 installations per model; (3) confirmatory H4 in 4 packs (water and mountain, Spanish and English) with 50 on-topic and 30 off-topic questions per pack (with 10 off-topic questions the hypothesis could not be decided); supported if the estimate ≥90 % and the Wilson lower bound ≥80 %, not supported if the upper bound <90 %; (4) the confirmatory sample closes at 100 installations with a generation attempt or 6 months after in-principle acceptance; later quarterly rounds are descriptive; (5) GEE clustered by installation, as the code already did; (6) the author will not open or analyse other people's results until in-principle acceptance. Hypothesis thresholds are unchanged. `analizar.py` implements these rules | Registered Report format (explicit decision rules, bias control) and a consistency review before submission |
 
 ## 10. Timeline
 

@@ -8,7 +8,7 @@ Report of an open, crowdsourced measurement protocol" (preprint: [PREPRINT]).
 The study measures, on the phones people actually own, whether a small language model running in the web browser
 can retrieve the right source, abstain when its sources lack the answer, and generate at reading speed, without
 connectivity. It is an open, prospective, crowdsourced observational study with four pre-specified questions,
-explicit decision rules and a reusable protocol that other on-device AI projects can adopt.
+decision rules for the two confirmatory hypotheses and a reusable protocol that other on-device AI projects can adopt.
 
 Fit and field. The work sits in computer science (mobile and on-device machine learning, retrieval-augmented
 generation) with a public-interest application (safety information in places without connectivity). Suitable
@@ -17,8 +17,15 @@ recommenders may have expertise in machine learning evaluation, human-computer i
 Bias control. The protocol was preregistered on OSF on 30 November 2026 (https://doi.org/10.17605/OSF.IO/5RNCJ) and
 the instrument has been public since then. As of submission, no report from anyone other than the author has been
 received; the only data are the author's pilot reports from one device, presented as pilot data and excluded from
-the main analysis. I commit not to open or analyse participants' reports until in-principle acceptance, and to log
-any incidental exposure. I would be grateful for the board's guidance on the appropriate bias-control level.
+the main analysis. No external retrieval questions have been written yet. I commit not to open or analyse
+participants' reports until in-principle acceptance, and to log any incidental exposure. I would be grateful for the
+board's guidance on the appropriate bias-control level.
+
+Changes from the preregistration. Before submitting, I reviewed the registered protocol for consistency and made
+changes that are logged, with reasons, in section 9 of the protocol (version 1.3): memory classes that match what
+browsers report, explicit decision rules for H2 and H4, larger external question sets for H4 so that the hypothesis
+can actually be decided, and a closing rule for the confirmatory sample. Hypothesis thresholds are unchanged. I
+welcome reviewers' suggestions on these choices before any data are examined.
 
 Timeline. The first round closes at 100 installations or six months after in-principle acceptance, whichever comes
 first; I expect to submit Stage 2 within nine months of acceptance.
