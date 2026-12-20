@@ -25,7 +25,7 @@ las asigna al azar. Por eso los resultados **describen** qué funciona en cada c
 Dos partes:
 
 - **A. Teléfonos (en el campo).** Cada persona abre https://figueand.github.io/OKP/, prueba la app y toca
-  «Contar cómo anduvo en mi teléfono». Copia el texto y lo pega en Reddit o en GitHub.
+  «Contar cómo anduvo en mi teléfono». Lo manda con «Enviar» (sin cuenta, a una base abierta) o copia el texto y lo pega en Reddit o en GitHub.
 - **B. Búsqueda (en la computadora).** Cada paquete trae preguntas de prueba (`preguntas.jsonl`). Se mide con
   `scripts/busqueda.py`. El resultado no depende del teléfono: es el mismo cálculo.
 
@@ -124,6 +124,7 @@ Todo sale de `scripts/analizar.py`, que escribe `resultados/informe.md`.
 | 30 nov 2026 | Cambio de la app (no del protocolo): a la IA se le mandan 2 fichas en vez de 3, sin la dirección web de la fuente, y la ventana de contexto baja de 4096 a 2048 tokens. Los resultados se separan por versión de la app | El primer resultado (del autor, Moto G77) se trabó en la primera respuesta de la IA |
 | 30 nov 2026 | Cambio de la app: si la IA dice «no tengo información» pero la búsqueda encontró fichas, se muestra la ficha y se cuenta como «negativa falsa» en el reporte (dato descriptivo para H5) | En el Moto G77, Llama 3.2 1B respondió así dos veces con la ficha correcta en el pedido |
 | 30 nov 2026 | Cambio de la app: a la IA le llegan **fichas cortas** (cada parte hasta 45 palabras, sin la línea de fuente). Si el teléfono ya midió una lectura del pedido menor a 20 tokens/s, va 1 sola ficha y solo las reglas básicas. Se registra la velocidad de lectura de cada respuesta | En el Moto G77 con Qwen 2.5 1.5B la lectura fue de 7,4 tokens/s y la primera palabra tardó 165 s; idea del autor: fichas para modelos más precarios |
+| 20 dic 2026 | Cambio de la app (no de hipótesis, medidas ni análisis), **antes** de cualquier resultado de otra persona: botón «Enviar» sin cuenta. Manda el mismo texto a una base abierta (Firestore `okp-resultados`, lectura pública, sin cambios ni borrado). Se agrega «app» como canal de llegada; los resultados se informan también por canal | A los 20 días no había llegado ningún resultado externo: pedir cuenta de GitHub era una barrera |
 
 ## 10. Calendario
 

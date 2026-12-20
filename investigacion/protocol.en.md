@@ -23,7 +23,7 @@ Results therefore **describe** what works, but **do not establish causes** (more
 GPU, for instance).
 
 - **A. Phones (field).** People open https://figueand.github.io/OKP/, try the app, tap «Contar cómo anduvo en mi
-  teléfono» (Tell how it went), copy the text and paste it on Reddit or GitHub.
+  teléfono» (Tell how it went), tap “Send” (no account, to an open database) or copy the text and paste it on Reddit or GitHub.
 - **B. Retrieval (desktop).** Each pack ships test questions (`preguntas.jsonl`), measured with
   `scripts/busqueda.py`. The result does not depend on the phone.
 
@@ -90,6 +90,7 @@ Before submission, check whether the target journal requires ethics review for t
 | 2026-11-30 | App change: if the model says "no information" while retrieval found cards, the card is shown and counted as a "false refusal" in the report (descriptive data for H5) | On the Moto G77, Llama 3.2 1B did this twice with the right card in the prompt |
 | 2026-11-30 | App change: the model receives **short cards** (each section up to 45 words, no source line). If the phone has already measured prompt reading below 20 tokens/s, only 1 card and the basic rules are sent. Prefill speed is logged per answer | On the Moto G77 with Qwen 2.5 1.5B prefill was 7.4 tokens/s and the first token took 165 s; author's idea: cards for weaker models |
 | 2026-11-30 | Version 1.1, before registration: installation as unit, first attempt, "interrupted", standard speed test, battery, external questions for H4, Reddit privacy | Pre-registration review (revision-previa.md) |
+| 2026-12-20 | App change (no change to hypotheses, measures or analysis), **before** any result from another person: a no-account “Send” button. It sends the same text to an open database (Firestore `okp-resultados`, public read, no edits or deletion). “app” is added as an arrival channel; results are also reported by channel | After 20 days no external result had arrived: requiring a GitHub account was a barrier |
 
 ## 10. Timeline
 

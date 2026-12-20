@@ -170,3 +170,30 @@ export async function informe() {
   ];
   return lineas.join('\n');
 }
+
+// ---------- Enviar sin cuenta ----------
+// Manda el mismo texto que ve la persona a una base abierta (Firestore, proyecto okp-resultados), solo cuando toca
+// «Enviar». No pide cuenta. Las reglas de la base solo aceptan estos campos y no dejan cambiar ni borrar nada.
+const BASE = 'https://firestore.googleapis.com/v1/projects/okp-resultados/databases/(default)/documents';
+
+export async function enviar(texto, idioma) {
+  const doc = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');
+  const s = (v) => ({ stringValue: v });
+  const res = await fetch(`${BASE}:commit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      writes: [{
+        update: {
+          name: `projects/okp-resultados/databases/(default)/documents/resultados/${doc}`,
+          fields: { texto: s(texto), id_prueba: s(String(r.id)), version: s(String(VERSION)), idioma: s(idioma) },
+        },
+        updateTransforms: [{ fieldPath: 'fecha', setToServerValue: 'REQUEST_TIME' }],
+        currentDocument: { exists: false },
+      }],
+    }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  r.enviados = (r.enviados || 0) + 1;
+  guardar(r);
+}

@@ -77,13 +77,14 @@
 
   <dialog id="dialogo-resultado" class="dialogo" aria-labelledby="titulo-resultado">
     <h2 id="titulo-resultado" data-t="res-titulo">¿Cómo anduvo en tu teléfono?</h2>
-    <p data-t="res-texto">Nos ayuda a saber en qué teléfonos funciona la IA sin internet. Este texto tiene el modelo de tu teléfono, el navegador y los tiempos. <strong>No tiene tus preguntas ni nada personal.</strong> No se envía solo: copialo y pegalo donde quieras.</p>
+    <p data-t="res-texto">Nos ayuda a saber en qué teléfonos funciona la IA sin internet. Este texto tiene el modelo de tu teléfono, el navegador y los tiempos. <strong>No tiene tus preguntas ni nada personal.</strong> Solo se envía si tocás «Enviar».</p>
         <label for="texto-resultado" class="solo-lectores">Resultado</label>
     <textarea id="texto-resultado" rows="13" readonly></textarea>
     <p data-t="res-ayuda">Si el teléfono no muestra su modelo, escribilo en la línea «Teléfono». Si se trabó, contalo en «Comentario».</p>
     <p><button id="medir-velocidad" class="boton-chico" type="button" data-t="medir" hidden>Medir la velocidad con la prueba estándar</button></p>
     <div class="botones-dialogo">
-      <a id="hilo-resultado" class="boton-principal" href="https://github.com/figueand/OKP/discussions/18" target="_blank" rel="noopener" data-t="hilo">Copiar y abrir el hilo</a>
+      <button id="enviar-resultado" class="boton-principal" type="button" data-t="enviar-res">Enviar (sin cuenta)</button>
+      <a id="hilo-resultado" class="boton-chico" href="https://github.com/figueand/OKP/discussions/18" target="_blank" rel="noopener" data-t="hilo">Copiar y abrir el hilo</a>
       <button id="copiar-resultado" class="boton-chico" type="button" data-t="solo-copiar">Solo copiar</button>
       <a id="issue-resultado" class="boton-chico" target="_blank" rel="noopener" data-t="issue">Abrir como issue</a>
       <button id="cerrar-resultado" class="boton-chico" type="button" data-t="cerrar">Cerrar</button>
