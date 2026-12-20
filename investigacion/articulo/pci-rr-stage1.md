@@ -185,18 +185,38 @@ STROBE [von Elm et al., 2007].
 Reports contain no questions, answers, names, location or network addresses. The open database accepts only the
 report fields, is public to read, and cannot be edited or deleted through public access; the author's administrative
 access was used only to delete two test entries before release and will not be used to alter reports. Raw text is
-archived verbatim; parsed data are released under CC BY 4.0 with the code (Apache 2.0). The study collects no
-personal data and involves no intervention. The author is an independent researcher without access to an
-institutional ethics committee and will follow the recommender's guidance on ethics review before Stage 2.
+archived verbatim; parsed data are released under CC BY 4.0 with the code (Apache 2.0).
 
-### 4.7 Timeline and bias control
+Participation is voluntary, anonymous and minimal-risk: people use a free application on their own phone and choose
+whether to send a technical report about the device. No personal data are collected and there is no intervention.
+Before sending, the application shows the exact text that will be sent, states that it will be public and contains
+nothing personal, and asks participants to send it only if they are 18 or older. The author is an independent
+researcher without an institutional ethics committee. Before any participant report is analysed, the author will
+obtain either a review or a written exemption from an independent research ethics committee, following the
+recommender's guidance on the appropriate body; the decision will be reported at Stage 2.
+
+### 4.7 Feasibility
+
+The instrument is complete and public: the application, the report, the open database, the import and analysis
+scripts and the retrieval test tools work end to end (Section 2). Recruitment relies on public posts in communities
+on local AI models, developers, outdoor and emergency preparedness, and citizen science, in Spanish and English,
+about one community per week, plus the project repository. Taking part needs only a phone, a browser and a few
+minutes. If the 100-installation target is not reached within 6 months of in-principle acceptance, the closing rule
+in Section 4.4 applies and results are reported as they stand. The external H4 questions (80 per pack for 4 packs)
+will be written by volunteers recruited through the same channels and by people with outdoor-safety or emergency
+experience, none of whom will see the cards.
+
+### 4.8 Timeline and bias control
 
 The protocol was preregistered on OSF on 30 November 2026 (10.17605/OSF.IO/5RNCJ) and the application has been public
 since then. As of submission, **no report from anyone other than the author has been received**, and no external
 retrieval questions exist yet. The application will keep accepting reports during Stage 1 review, but the author
 will not open, download or analyse them (the open database, the results thread or the analysis scripts) until
 in-principle acceptance. Any incidental exposure (for example, a public comment the author happens to see) will be
-logged with date and content type and reported at Stage 2. All changes made after registration, including those for
+logged with date and content type and reported at Stage 2. Because collection started before review, the author
+self-certifies **bias-control Level 4** (data to be analysed may already exist, but the author has not accessed
+them); if any exposure occurs before in-principle acceptance, the level will be lowered accordingly and reported to
+the recommender. All changes made after registration, including those for
 this Stage 1 (memory classes, H4 packs and question numbers, decision rules, closing rule), are logged in section 9
 of the protocol; hypothesis thresholds are unchanged.
 
@@ -216,9 +236,16 @@ https://doi.org/10.17605/OSF.IO/5RNCJ.
 
 ## Author contributions, funding and competing interests
 
-A. J. Figueroa: conceptualization, software, methodology, writing. Software development and drafting were assisted by
-an AI coding assistant (Claude, Anthropic) under the author's direction; the author reviewed all content. No funding.
-No competing interests.
+A. J. Figueroa (CRediT): conceptualization, methodology, software, investigation, data curation, writing – original
+draft, writing – review and editing. No funding. No competing interests.
+
+## Use of AI tools
+
+An AI coding assistant (Claude, Anthropic) was used under the author's direction to write and test parts of the
+application and analysis code, to draft and edit the text of this manuscript, to check references against Crossref
+and arXiv records, and to review the manuscript for internal consistency (for example, it found that the browser
+memory classes and the original number of off-topic H4 questions could not support the planned analyses). It did
+not generate data. The author reviewed and takes responsibility for all content, code and references.
 
 ## References
 
