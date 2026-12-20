@@ -1,9 +1,9 @@
-<!-- Carta de presentación para PCI Registered Reports (Etapa 1). Completar [PREPRINT] con el enlace del preprint. -->
+<!-- Carta de presentación para PCI Registered Reports (Etapa 1). Preprint publicado en Zenodo el 20 dic 2026. -->
 
 Dear PCI Registered Reports Managing Board,
 
 I submit the Stage 1 Registered Report "Can ordinary phones run offline, source-grounded AI? A Stage 1 Registered
-Report of an open, crowdsourced measurement protocol" (preprint: [PREPRINT]).
+Report of an open, crowdsourced measurement protocol" (preprint: https://doi.org/10.5281/zenodo.25449473).
 
 The study measures, on the phones people actually own, whether a small language model running in the web browser
 can retrieve the right source, abstain when its sources lack the answer, and generate at reading speed, without
