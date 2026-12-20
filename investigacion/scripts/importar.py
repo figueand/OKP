@@ -3,11 +3,12 @@
 Fuentes:
   1. Issues de GitHub con la etiqueta `resultado-telefono` y respuestas a las discusiones de GitHub que traen un
      resultado (necesita `gh`).
-  2. Archivos de texto en datos/crudos/ (por ejemplo, comentarios de Reddit copiados a mano).
+  2. La base abierta de la app (botón «Enviar», sin cuenta): Firestore, proyecto okp-resultados.
+  3. Archivos de texto en datos/crudos/ (por ejemplo, comentarios de Reddit copiados a mano).
      Un archivo puede tener varios resultados: cada uno empieza con "OKP · resultado".
      Privacidad: pegar SOLO el bloque del resultado, sin el nombre de usuario ni el resto del comentario.
 
-Uso:  python3 investigacion/scripts/importar.py [--sin-github]
+Uso:  python3 investigacion/scripts/importar.py [--sin-github] [--sin-app]
 """
 from __future__ import annotations
 
@@ -143,6 +144,26 @@ def desde_github() -> list[dict]:
     return filas
 
 
+BASE_APP = "https://firestore.googleapis.com/v1/projects/okp-resultados/databases/(default)/documents/resultados"
+
+
+def desde_app() -> list[dict]:
+    """Resultados mandados con «Enviar» desde la app. La base es pública (solo lectura para todos)."""
+    import urllib.request
+    filas, token = [], ""
+    while True:
+        url = BASE_APP + "?pageSize=300" + (f"&pageToken={token}" if token else "")
+        with urllib.request.urlopen(url, timeout=30) as r:
+            d = json.load(r)
+        for doc in d.get("documents", []):
+            texto = doc["fields"].get("texto", {}).get("stringValue", "")
+            ref = "app-" + doc["name"].rsplit("/", 1)[-1]
+            filas += [analizar_bloque(b, "app", ref) for b in bloques(texto)]
+        token = d.get("nextPageToken", "")
+        if not token:
+            return filas
+
+
 def desde_crudos() -> list[dict]:
     filas = []
     for f in sorted((RAIZ / "datos" / "crudos").rglob("*.txt")):
@@ -154,6 +175,14 @@ def main() -> int:
     filas = desde_crudos()
     if "--sin-github" not in sys.argv:
         filas += desde_github()
+    if "--sin-app" not in sys.argv:
+        filas += desde_app()
+    # Los envíos desde la app no traen usuario: si el id de la instalación ya apareció en un resultado del autor
+    # en GitHub, también se marcan como del autor.
+    ids_autor = {f["id_prueba"] for f in filas if f["del_autor"] and f["id_prueba"]}
+    for f in filas:
+        if f["fuente"] == "app" and f["id_prueba"] in ids_autor:
+            f["del_autor"] = 1
     # El mismo texto pegado dos veces (mismo id y mismo contenido) se cuenta una vez.
     vistos, unicas = set(), []
     for f in filas:

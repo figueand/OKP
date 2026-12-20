@@ -1,3 +1,4 @@
+<!-- Versión anterior. La versión vigente para enviar es pci-rr-stage1.md (20 dic 2026), con los cambios de la sección 9 del protocolo. -->
 <!-- Borrador para revista (inglés). Revisar antes de enviar. Tipo de artículo sugerido: protocolo / research
      protocol o «Research Idea» en Research Ideas and Outcomes (RIO); confirmar en la guía de la revista.
      Reporte de resultados futuro: seguir STROBE (estudios observacionales). -->
@@ -27,9 +28,11 @@ licensed and designed to be adopted by other on-device AI projects.
 ## 1. Background
 
 On-device language models promise access to information where connectivity is absent, expensive or unreliable:
-rural areas, mountains, disasters. Published benchmarks of mobile inference usually test a handful of flagship
-devices in controlled settings, report speed but not failures, and rarely evaluate whether the system answers from
-verifiable sources or abstains when it lacks them. Meanwhile the device landscape is heterogeneous and changes
+rural areas, mountains, disasters. Published benchmarks of mobile inference usually test a handful of devices in
+controlled settings and report speed rather than failures [Xiao et al., 2026], and rarely evaluate whether the system
+answers from verifiable sources or abstains when it lacks them. Abstention is a known weakness of language models
+[Wen et al., 2025], and in retrieval-augmented generation models often fail to decline when the retrieved documents
+do not contain the answer [Chen et al., 2024]. Meanwhile the device landscape is heterogeneous and changes
 quickly; what fails today on a mid-range phone may work in a year, and may already work in markets with newer
 hardware.
 
@@ -140,7 +143,7 @@ were written by the pack author; browser inference underestimates native perform
 ## 6. Availability
 
 Repository: https://github.com/figueand/OKP (protocol in `investigacion/`). Application:
-https://figueand.github.io/OKP/. Archived release: https://doi.org/10.5281/zenodo.24690527. Preregistration: https://osf.io/5rncj.
+https://figueand.github.io/OKP/. Archived release: https://doi.org/10.5281/zenodo.24690527. Preregistration: https://doi.org/10.17605/OSF.IO/5RNCJ.
 
 ## Author contributions, funding and competing interests
 
@@ -150,20 +153,29 @@ No funding. No competing interests.
 
 ## References
 
-<!-- Verificar cada una (DOI y páginas) antes de enviar. -->
-
 - Brysbaert, M. (2019). How many words do we read per minute? A review and meta-analysis of reading rate.
-  *Journal of Memory and Language*, 109, 104047.
+  *Journal of Memory and Language*, 109, 104047. https://doi.org/10.1016/j.jml.2019.104047
+- Chen, J., Lin, H., Han, X., & Sun, L. (2024). Benchmarking large language models in retrieval-augmented
+  generation. *Proceedings of the AAAI Conference on Artificial Intelligence*, 38(16), 17754–17762.
+  https://doi.org/10.1609/aaai.v38i16.29728
 - Hurlbert, S. H. (1984). Pseudoreplication and the design of ecological field experiments. *Ecological
-  Monographs*, 54(2), 187–211.
-- Lewis, P., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in Neural
-  Information Processing Systems*, 33.
+  Monographs*, 54(2), 187–211. https://doi.org/10.2307/1942661
+- Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., et al. (2020). Retrieval-augmented generation for
+  knowledge-intensive NLP tasks. *Advances in Neural Information Processing Systems*, 33. arXiv:2005.11401
 - Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. *Biometrika*,
-  73(1), 13–22.
-- Ruan, C. F., et al. (2024). WebLLM: A high-performance in-browser LLM inference engine. arXiv:2412.15803.
-- von Elm, E., et al. (2007). The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE)
-  statement. *The Lancet*, 370(9596), 1453–1457.
-- Wang, L., et al. (2024). Multilingual E5 text embeddings: A technical report. arXiv:2402.05672.
+  73(1), 13–22. https://doi.org/10.1093/biomet/73.1.13
+- Ruan, C. F., Qin, Y., Parthasarathy, A. R., Zhou, X., Lai, R., et al. (2024). WebLLM: A high-performance in-browser
+  LLM inference engine. arXiv:2412.15803
+- von Elm, E., Altman, D. G., Egger, M., Pocock, S. J., Gøtzsche, P. C., & Vandenbroucke, J. P. (2007). The
+  Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement. *The Lancet*,
+  370(9596), 1453–1457. https://doi.org/10.1016/S0140-6736(07)61602-X
+- Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., & Wei, F. (2024). Multilingual E5 text embeddings: A
+  technical report. arXiv:2402.05672
+- Wen, B., Yao, J., Feng, S., Xu, C., Tsvetkov, Y., Howe, B., & Wang, L. L. (2025). Know your limits: A survey of
+  abstention in large language models. *Transactions of the Association for Computational Linguistics*, 13,
+  529–556. https://doi.org/10.1162/tacl_a_00754
 - Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the
-  American Statistical Association*, 22(158), 209–212.
-- [Agregar: un estudio de rendimiento de modelos en teléfonos y uno sobre abstención en RAG, verificados.]
+  American Statistical Association*, 22(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953
+- Xiao, J., Huang, Q., Chen, X., & Tian, C. (2026). Understanding large language models in your pockets:
+  Performance study on COTS mobile devices. *IEEE Transactions on Mobile Computing*, 25(8), 13077–13094.
+  https://doi.org/10.1109/TMC.2026.3674827

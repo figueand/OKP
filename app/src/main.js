@@ -531,6 +531,7 @@ $('abrir-resultado').addEventListener('click', async () => {
     + `&title=${encodeURIComponent('Resultado: ' + (texto.match(/Phone: ([^(\n].*)/)?.[1] || t('mi-telefono')))}`
     + `&body=${encodeURIComponent('```\n' + texto + '\n```')}`;
   $('medir-velocidad').hidden = !estado.modelo;
+  $('enviar-resultado').disabled = false;
   if (!$('dialogo-resultado').open) { $('copiado').textContent = ''; $('dialogo-resultado').showModal(); }
 });
 async function copiarResultado() {
@@ -541,6 +542,18 @@ async function copiarResultado() {
     document.execCommand('copy');
   }
 }
+$('enviar-resultado').addEventListener('click', async () => {
+  const b = $('enviar-resultado');
+  b.disabled = true;
+  $('copiado').textContent = t('enviando');
+  try {
+    await prueba.enviar($('texto-resultado').value, idioma);
+    $('copiado').textContent = t('enviado');
+  } catch (err) {
+    b.disabled = false;
+    $('copiado').textContent = t('no-enviado', { e: err.message });
+  }
+});
 $('copiar-resultado').addEventListener('click', async () => {
   await copiarResultado();
   $('copiado').textContent = t('copiado');

@@ -1,0 +1,22 @@
+rules_version = '2';
+// Resultados de teléfonos de OKP. Cualquiera puede mandar uno (sin cuenta) y leerlos todos (datos abiertos).
+// Nadie puede cambiar ni borrar. Solo se aceptan campos conocidos, sin datos personales.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /resultados/{doc} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['texto', 'id_prueba', 'version', 'idioma', 'fecha'])
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() < 6000
+        && request.resource.data.texto.matches('(?s)^OKP · .*')
+        && request.resource.data.id_prueba is string
+        && request.resource.data.id_prueba.size() <= 16
+        && request.resource.data.version is string
+        && request.resource.data.version.size() <= 40
+        && request.resource.data.idioma in ['es', 'en']
+        && request.resource.data.fecha == request.time;
+      allow update, delete: if false;
+    }
+    match /{otro=**} { allow read, write: if false; }
+  }
+}

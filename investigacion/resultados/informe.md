@@ -41,6 +41,11 @@ _Sin datos todavía / No data yet._
 _Sin datos todavía / No data yet._
 
 
+**Decisión de H2** por modelo (todas las memorias juntas): mediana con intervalo bootstrap al 95 %. Apoyada si el límite inferior es ≥5 tokens/s; no apoyada si el superior es <5; si no, no concluyente.
+
+_Sin datos todavía / No data yet._
+
+
 Secundario: preguntas libres (no comparables entre personas). Mediana y rango intercuartil.
 
 _Sin datos todavía / No data yet._
@@ -61,14 +66,18 @@ _Sin datos todavía / No data yet._
 
 Última corrida: 2026-11-30 (commit 06caa25).
 
+La decisión de H4 vale solo para preguntas externas (columna `origen` = `externa`); con preguntas del autor es piloto y solo descriptiva.
 
-| Paquete               |   Umbral | Acierto@3 / hit@3   | Silencio correcto / correct abstention   |
-|:----------------------|---------:|:--------------------|:-----------------------------------------|
-| agua-y-emergencias    |     0.84 | 96% (80%–99%), n=24 | 100% (65%–100%), n=7                     |
-| entrenamiento-general |     0.82 | 96% (80%–99%), n=24 | 100% (65%–100%), n=7                     |
-| montana-y-senderismo  |     0.82 | 92% (74%–98%), n=24 | 71% (36%–92%), n=7                       |
-| mountain-and-hiking   |     0.82 | 92% (74%–98%), n=24 | 43% (16%–75%), n=7                       |
-| water-and-emergencies |     0.83 | 96% (80%–99%), n=24 | 100% (65%–100%), n=7                     |
+
+| Paquete               | Origen   |   Umbral | Acierto@3 / hit@3   | Decisión acierto   | Silencio correcto / correct abstention   | Decisión silencio   |
+|:----------------------|:---------|---------:|:--------------------|:-------------------|:-----------------------------------------|:--------------------|
+| agua-y-emergencias    | autor    |     0.84 | 96% (80%–99%), n=24 | piloto             | 100% (65%–100%), n=7                     | piloto              |
+| entrenamiento-general | autor    |     0.82 | 96% (80%–99%), n=24 | piloto             | 100% (65%–100%), n=7                     | piloto              |
+| exercise-basics       | autor    |     0.82 | 96% (80%–99%), n=24 | piloto             | 86% (49%–97%), n=7                       | piloto              |
+| guide                 | autor    |     0.82 | 91% (62%–98%), n=11 | piloto             | 100% (51%–100%), n=4                     | piloto              |
+| montana-y-senderismo  | autor    |     0.82 | 92% (74%–98%), n=24 | piloto             | 71% (36%–92%), n=7                       | piloto              |
+| mountain-and-hiking   | autor    |     0.82 | 92% (74%–98%), n=24 | piloto             | 43% (16%–75%), n=7                       | piloto              |
+| water-and-emergencies | autor    |     0.83 | 96% (80%–99%), n=24 | piloto             | 100% (65%–100%), n=7                     | piloto              |
 
 
 ![Similitud por paquete](busqueda.png)
